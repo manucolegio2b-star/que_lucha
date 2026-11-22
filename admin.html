@@ -123,7 +123,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const PRODUCTOS={quelucha:{n:1,nombre:"Calendario Que Lucha!",corto:"Que Lucha!",precio:"1 €",tam:"Cartulina 300 g · 32 × 45 cm"},
   premium:{n:2,nombre:"Calendario Póster Premium",corto:"Póster Premium",precio:"3 €",tam:"Cartulina 300 g · 32 × 45 cm"},
   "12hojas":{n:3,nombre:"Calendario de portada y 12 páginas",corto:"Portada y 12 páginas",precio:"12,50 €",tam:"Cartulina 300 g · 32 × 45 cm · 7 hojas a dos caras"},
-  cojin:{n:4,nombre:"Cojín personalizado",corto:"Cojín",precio:"19,50 €",tam:"Impresión 29 × 29 cm · 200 ppp"}};
+  cojin:{n:4,nombre:"Cojín personalizado",corto:"Cojín",precio:"19,50 €",tam:"Impresión 29 × 29 cm · 200 ppp"},
+  tienda:{n:5,nombre:"Tienda",corto:"Tienda",precio:"",tam:""}};
 // Diseños con texto (textos.js): cojines, etc.
 const TXD=(window.QLTextos&&QLTextos.DISENOS)||{};
 const esTexto=p=>!!TXD[p.modelo]&&TXD[p.modelo].producto===p.producto;
@@ -131,7 +132,11 @@ const MODELOS={raton:"Ratón",nido:"Nido",conejo:"Conejo",colores:"Colores",mode
 // Cojín con tus fotos (fotocojin.js)
 const FC=window.QLFotoCojin;
 const esFoto=p=>p.producto==="cojin"&&!!(p.datos&&p.datos.cojin_fotos);
-const precioDe=p=>esFoto(p)?(FC&&FC.PRECIO||"Precio por decidir"):((PRODUCTOS[p.producto]||{}).precio||"");
+// Productos de la tienda 2.0 (catálogo que se maneja en admin-catalogo.html)
+const esTienda=p=>p.producto==="tienda";
+const tiendaDe=p=>(p.datos&&p.datos.tienda)||{};
+const euros=n=>{ n=Number(n)||0; return (Math.round(n*100)%100?n.toFixed(2).replace(".",","):String(Math.round(n)))+" €"; };
+const precioDe=p=>esTienda(p)?euros(tiendaDe(p).precio):(esFoto(p)?(FC&&FC.PRECIO||"Precio por decidir"):((PRODUCTOS[p.producto]||{}).precio||""));
 Object.values((window.QLTextos&&QLTextos.DISENOS)||{}).forEach(d=>{ MODELOS[d.id]=d.corto; });
 ((window.QLCal12&&QLCal12.PALETAS)||[]).forEach(v=>{ MODELOS[v.id]=v.nombre; }); // colores del calendario de 12 hojas
 const SIT={rev:["Por revisar fotos","#FFF1CC","#7A4B00"],listo:["Listo para imprimir","#E3EAFD","#1E3FA8"],imp:["Impreso","#EDE7FB","#4C2A9A"],ent:["Entregado","#DDF3E6","#14532D"]};
@@ -243,7 +248,7 @@ async function guardarCambios(p,cambios){
 }
 function aviso(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),4500); }
 const fecha=s=>new Date(s).toLocaleDateString("es-ES");
-const detalle=p=>(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+(p.anio?" · "+p.anio:"");
+const detalle=p=>esTienda(p)?(tiendaDe(p).producto||""):(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+(p.anio?" · "+p.anio:"");
 const pill=(bg,fg,t)=>'<span class="pill" style="background:'+bg+';color:'+fg+'">'+t+'</span>';
 const pPago=p=>p.pagado?pill("#DDF3E6","#14532D","Pagado"):pill("#FFF1CC","#7A4B00","Sin pagar");
 const pSit=p=>{ if(p.anulado) return pill("#E5E7EB","#374151","Anulado"); const s=SIT[p.situacion]||SIT.rev; return pill(s[1],s[2],(esTexto(p)&&p.situacion==="rev")?"Por revisar":s[0]); };
@@ -261,13 +266,13 @@ function fila(p,conCk){
    '<span><div style="font-weight:600">'+(PRODUCTOS[p.producto]?PRODUCTOS[p.producto].n+" · "+PRODUCTOS[p.producto].corto:esc(p.producto))+'</div><div class="sm">'+esc(detalle(p))+'</div></span>'+
    '<span>'+nFotos(p)+'</span><span>'+fecha(p.creado)+'</span><span>'+pPago(p)+'</span><span>'+pSit(p)+(sinLista(p)?'<div class="sm" style="color:#7A4B00;font-weight:700;margin-top:3px">📱 Sin confirmar en la lista</div>':'')+(estancado(p)?'<div class="sm" style="color:#B42318;font-weight:700;margin-top:3px">⏳ '+dias(p)+' días parado</div>':'')+'</span>'+(conCk?'<span class="acc"><button type="button" data-an="'+p.numero+'">'+(p.anulado?'Recuperar':'Anular')+'</button><button type="button" class="del" data-bo="'+p.numero+'">Borrar</button></span></div>':'</a>');
 }
-const cab='<div class="tr th"><span>Nº</span><span>Cliente</span><span>Calendario</span><span>Fotos</span><span>Fecha</span><span>Pago</span><span>Situación</span></div>';
+const cab='<div class="tr th"><span>Nº</span><span>Cliente</span><span>Producto</span><span>Fotos</span><span>Fecha</span><span>Pago</span><span>Situación</span></div>';
 const cabSel=cab.replace('class="tr th">','class="tr th sel"><span class="ck"><input type="checkbox" id="todos" aria-label="Seleccionar todos"></span>').replace('<span>Situación</span></div>','<span>Situación</span><span></span></div>');
 
 // ---------- Estructura ----------
 function barra(ruta){
   return '<div class="bar"><div><div class="brand"><img src="logo/hexagono.png" alt="" style="height:40px;width:auto"><img src="logo/rotulo.png" alt="¡Qué lucha!!" style="height:34px;width:auto"><div><span>Panel de pedidos</span></div></div>'+
-   '<nav><a href="#/" class="'+(ruta!=="buscar"&&ruta!=="ajustes"&&ruta!=="lista"?"on":"")+'">Pedidos</a><a href="#/buscar" class="'+(ruta==="buscar"?"on":"")+'">Buscar</a><a href="#/lista" class="'+(ruta==="lista"?"on":"")+'">Lista'+(porAnadir()?' <span class="pill" style="background:#FFF1CC;color:#7A4B00;margin-left:6px;padding:2px 8px">'+porAnadir()+'</span>':'')+'</a><a href="#/ajustes" class="'+(ruta==="ajustes"?"on":"")+'">Ajustes</a><button id="salir" type="button">Salir</button></nav></div></div>';
+   '<nav><a href="#/" class="'+(ruta!=="buscar"&&ruta!=="ajustes"&&ruta!=="lista"?"on":"")+'">Pedidos</a><a href="admin-catalogo.html">Catálogo</a><a href="#/buscar" class="'+(ruta==="buscar"?"on":"")+'">Buscar</a><a href="#/lista" class="'+(ruta==="lista"?"on":"")+'">Lista'+(porAnadir()?' <span class="pill" style="background:#FFF1CC;color:#7A4B00;margin-left:6px;padding:2px 8px">'+porAnadir()+'</span>':'')+'</a><a href="#/ajustes" class="'+(ruta==="ajustes"?"on":"")+'">Ajustes</a><button id="salir" type="button">Salir</button></nav></div></div>';
 }
 const root=$("#root");
 let vistaGrupo="pend", filtroProd="";
@@ -371,7 +376,7 @@ async function borrarPedidos(sel,rapido){
 function pintarLista(){
   const c=k=>pedidos.filter(predEst[k]).length;
   const pend=pedidos.filter(p=>!p.anulado&&p.situacion!=="ent"), hechos=pedidos.filter(p=>!p.anulado&&p.situacion==="ent"), anul=pedidos.filter(p=>p.anulado);
-  const chips=[["","Todos"],["quelucha","Que Lucha!"],["premium","Póster Premium"],["12hojas","Portada y 12 páginas"],["cojin","Cojín"]];
+  const chips=[["","Todos"],["quelucha","Que Lucha!"],["premium","Póster Premium"],["12hojas","Portada y 12 páginas"],["cojin","Cojín"],["tienda","Tienda"]];
   const tarj=[["rev","#FFF1CC","#7A4B00","por revisar"],["listo","#E3EAFD","#1E3FA8","por imprimir"],["imp","#EDE7FB","#4C2A9A","por entregar"],["sinlista","#DCF5E6","#14532D","sin confirmar en la lista"],["sin","#FDE7E4","#8A2A20","sin pagar"],["estancado","#FFE3D0","#9A3A00","parados +"+DIAS_ESTANCADO+" días"]];
   root.innerHTML=barra("")+'<main><div class="top"><div><h1>Pedidos</h1><p class="sub">Pulsa un pedido para abrir su ficha. Pulsa un contador para filtrar.</p></div>'+
    '<div class="cnt">'+tarj.map(t=>'<button type="button" data-e="'+t[0]+'" aria-pressed="'+(filtroEst===t[0])+'" style="background:'+t[1]+';color:'+t[2]+'"><strong>'+c(t[0])+'</strong> '+t[3]+'</button>').join("")+'</div></div>'+
@@ -408,7 +413,7 @@ function pintarBuscar(){
    '<div><label for="f-tel">Móvil</label><input id="f-tel" type="text" value="'+esc(F.tel)+'"></div>'+
    '<div><label for="f-serv">Servicio</label><input id="f-serv" type="text" value="'+esc(F.serv)+'"></div>'+
    '<div><label for="f-prof">Categoría profesional</label><input id="f-prof" type="text" value="'+esc(F.prof)+'"></div>'+
-   '<div><label for="f-cat">Calendario</label>'+sel("f-cat",[["quelucha","Que Lucha!"],["premium","Póster Premium"],["12hojas","Portada y 12 páginas"]],F.cat)+'</div>'+
+   '<div><label for="f-cat">Producto</label>'+sel("f-cat",[["quelucha","Que Lucha!"],["premium","Póster Premium"],["12hojas","Portada y 12 páginas"],["cojin","Cojín"],["tienda","Tienda"]],F.cat)+'</div>'+
    '<div><label for="f-pago">Pago</label>'+sel("f-pago",[["si","Pagado"],["no","Sin pagar"]],F.pago)+'</div>'+
    '<div><label for="f-st">Situación</label>'+sel("f-st",ORDEN.map(k=>[k,SIT[k][0]]),F.st)+'</div>'+
    '<div><label for="f-desde">Pedido desde</label><input id="f-desde" type="date" value="'+F.desde+'"></div>'+
@@ -521,6 +526,16 @@ const pppDe=(p,ar)=>{ const dd=p.datos||{};
   const d=dd.disposicion; if(!d) return null; const f=d.fotos.find(x=>x.archivo===ar); return f?f.ppp:null; };
 
 // ---------- Ficha ----------
+function tiendaPedido(p){
+  const t=tiendaDe(p), r=t.respuestas||[];
+  return '<section class="card"><h2>Pedido</h2><div class="kv"><span>Producto</span><span>'+esc(t.producto||"")+'</span></div>'+(t.categoria?'<div class="kv"><span>Categoría</span><span>'+esc(t.categoria)+'</span></div>':'')+
+    '<div class="kv"><span>Precio</span><span>'+euros(t.precio)+'</span></div><div class="kv"><span>Fotos</span><span>'+nFotos(p)+'</span></div></section>'+
+    (r.length?'<section class="card"><h2>Lo que ha pedido el cliente</h2>'+r.map(x=>'<div class="kv" style="align-items:flex-start"><span>'+esc(x.etiqueta)+'</span><span style="white-space:pre-line;text-align:right">'+(esc(x.valor)||'<i class="sm">(vacío)</i>')+'</span></div>').join("")+'</section>':'');
+}
+function tiendaCaja(p){
+  return '<section class="card"><h2>Tienda</h2><p class="sm" style="margin:0">Producto del catálogo. Revisa lo que ha pedido el cliente y sus fotos (pulsa «Abrir original» para descargarlas a tamaño completo y preparar la impresión).</p>'+
+    (p.modelo?'<a class="b full" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="producto.html?p='+encodeURIComponent(p.modelo)+'" target="_blank" rel="noopener">Ver el producto en la web ↗</a>':'')+'</section>';
+}
 function pintarFicha(num){
   const p=pedidos.find(x=>x.numero===num);
   if(!p){ root.innerHTML=barra("")+'<main><a class="back" href="#/">'+I.back+'Pedidos</a>'+(estado()||'<div class="empty">No se encuentra el pedido '+num+'.</div>')+'</main>'; enlazarComun(); return; }
@@ -540,7 +555,7 @@ function pintarFicha(num){
      (cf.con_texto?'<section class="card"><h2>Texto del cliente</h2><div class="kv" style="align-items:flex-start"><span>Texto</span><span style="white-space:pre-line;text-align:right">'+(esc(cf.texto)||'<i class="sm">(vacío)</i>')+'</span></div><div class="kv"><span>Letra</span><span>'+esc((FC.FUENTES[cf.fuente]||{}).n||cf.fuente)+'</span></div><div class="kv"><span>Color</span><span>'+esc((FC.COLORES[cf.color]||{}).n||cf.color)+'</span></div></section>':''))(d.cojin_fotos):
    (esTexto(p)?'<section class="card"><h2>Pedido</h2><div class="kv"><span>Producto</span><span>'+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>Diseño</span><span>'+esc(TXD[p.modelo].nombre)+'</span></div>'+(TXD[p.modelo].personajes?'<div class="kv"><span>Personaje</span><span>'+esc((QLTextos.personaje(TXD[p.modelo],d.personaje)||{}).nombre||"")+'</span></div>':'')+'<div class="kv"><span>Tamaño</span><span>'+esc(pr.tam||"")+'</span></div>'+(TXD[p.modelo].precio?'<div class="kv"><span>Precio</span><span>'+esc(TXD[p.modelo].precio)+'</span></div>':'')+'</section>'+
      (TXD[p.modelo].ventana&&d.foto?'<section class="card"><h2>Foto del cliente</h2><div class="kv"><span>Foto en</span><span>'+(d.foto.bn?"Blanco y negro":"Color")+'</span></div><div class="kv"><span>Color del marco</span><span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+esc(d.foto.marco||"#111")+'"></span>'+esc(((TXD[p.modelo].ventana.colores.find(c=>c[1]===d.foto.marco))||[d.foto.marco])[0])+'</span></div><div class="kv"><span>Calidad</span><span>'+esc(String(d.foto.ppp||"?"))+' ppp</span></div></section>':'')+'<section class="card"><h2>Textos del cliente</h2>'+TXD[p.modelo].campos.map(c=>'<div class="kv" style="align-items:flex-start"><span>'+esc(c.etiqueta)+(c.formas?'<br><span class="sm">Forma: '+esc((QLTextos.FORMAS[(d.formas||{})[c.id]]||QLTextos.FORMAS.recto).n)+'</span>':'')+'</span><span style="white-space:pre-line;text-align:right">'+(esc((d.textos||{})[c.id])||'<i class="sm">(vacío)</i>')+'</span></div>').join("")+'</section>':
-   '<section class="card"><h2>Pedido</h2><div class="kv"><span>Calendario</span><span>'+(pr.n||"")+' · '+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>'+(p.producto==="12hojas"?"Colores":"Diseño")+'</span><span>'+esc(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+'</span></div><div class="kv"><span>Año</span><span>'+p.anio+' (12 meses)</span></div><div class="kv"><span>Fotos</span><span>'+nFotos(p)+'</span></div><div class="kv"><span>Papel y tamaño</span><span>'+esc(pr.tam||"")+'</span></div><div class="kv"><span>Precio</span><span>'+esc(pr.precio||"")+'</span></div></section>'))+
+   (esTienda(p)?tiendaPedido(p):'<section class="card"><h2>Pedido</h2><div class="kv"><span>Calendario</span><span>'+(pr.n||"")+' · '+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>'+(p.producto==="12hojas"?"Colores":"Diseño")+'</span><span>'+esc(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+'</span></div><div class="kv"><span>Año</span><span>'+p.anio+' (12 meses)</span></div><div class="kv"><span>Fotos</span><span>'+nFotos(p)+'</span></div><div class="kv"><span>Papel y tamaño</span><span>'+esc(pr.tam||"")+'</span></div><div class="kv"><span>Precio</span><span>'+esc(pr.precio||"")+'</span></div></section>')))+
    (d.montaje?'<section class="card"><h2>Montaje que aprobó el cliente</h2><img id="montaje" alt="Montaje" style="width:260px;max-width:100%;border-radius:6px;box-shadow:0 4px 14px rgba(17,24,39,.2);cursor:zoom-in;background:#E5E8ED;min-height:200px"><p class="sm">Vista de referencia a poca resolución. El archivo de imprimir se genera abajo, a la derecha.</p></section>':"")+
    (esTexto(p)?'':'<section class="card"><h2>Fotos recibidas</h2>'+(fotosHTML||'<div class="sm">Sin fotos.</div>')+'</section>')+'</div>'+
    '<div class="col"><section class="card"><h2>Pago</h2><div class="kv"><span>'+(p.pagado?"Pagado":"Sin pagar")+'</span><span>'+esc(precioDe(p))+'</span></div><button class="b full" id="pago" style="margin-top:10px">'+(p.pagado?"Marcar como sin pagar":"Marcar como pagado")+'</button></section>'+
@@ -548,9 +563,9 @@ function pintarFicha(num){
    (SIGUIENTE[p.situacion]?'<button class="b pri" id="sig" style="margin-bottom:8px">'+(esTexto(p)&&p.situacion==="rev"?"Marcar como revisado":SIGUIENTE[p.situacion])+'</button>':'')+(idx>0?'<button class="b full" id="atras">Un paso atrás</button>':'')+(d.fotos_borradas?'<p class="sm" style="margin:10px 0 0">Fotos borradas el '+fecha(d.fotos_borradas)+'.</p>':((p.fotos||[]).length?'<button class="b full" id="borrarfotos" style="margin-top:8px">Borrar las fotos del cliente</button>':''))+'</section>'+
    (esFoto(p)?'<section class="card"><h2>Cojín</h2><p class="sm" style="margin:0 0 12px">Cuando las fotos estén aprobadas, genera el archivo de impresión ('+esc(pr.tam||"")+').</p>'+(d.fotos_borradas?'<button class="b pri" disabled>Generar archivo</button><p class="sm">Las fotos de este pedido ya se han borrado.</p>':'<a class="b pri" style="display:flex;align-items:center;justify-content:center" href="#/imprimir/'+p.numero+'">Generar archivo</a>')+'</section>':
    (esTexto(p)?'<section class="card"><h2>'+esc(pr.corto||"Diseño")+'</h2><p class="sm" style="margin:0 0 12px">Revisa los textos y genera el archivo de impresión ('+esc(pr.tam||"")+').</p><a class="b pri" style="display:flex;align-items:center;justify-content:center" href="#/imprimir/'+p.numero+'">Generar archivo</a></section>':
-   '<section class="card"><h2>Calendario</h2><p class="sm" style="margin:0 0 12px">Cuando las fotos estén aprobadas, genera el archivo y revisa la vista previa antes de imprimir.</p>'+
+   (esTienda(p)?tiendaCaja(p):'<section class="card"><h2>Calendario</h2><p class="sm" style="margin:0 0 12px">Cuando las fotos estén aprobadas, genera el archivo y revisa la vista previa antes de imprimir.</p>'+
    (p.producto==="12hojas"?(d.hojas&&!d.fotos_borradas?'<a class="b pri" style="display:flex;align-items:center;justify-content:center" href="#/imprimir/'+p.numero+'">Generar las 13 páginas</a>':'<button class="b pri" disabled>Generar las 13 páginas</button><p class="sm">'+(d.fotos_borradas?"Las fotos de este pedido ya se han borrado.":"Este pedido no tiene las páginas guardadas.")+'</p>'):
-    (dis?(plantilla?'<a class="b pri" style="display:flex;align-items:center;justify-content:center" href="#/imprimir/'+p.numero+'">Generar calendario</a>':'<button class="b pri" disabled>Generar calendario</button><p class="sm">'+(d.fotos_borradas?"Las fotos de este pedido ya se han borrado.":"Este diseño aún no tiene plantilla de impresión cargada.")+'</p>'):'<button class="b pri" disabled>Generar calendario</button><p class="sm">Este pedido no tiene disposición guardada.</p>'))+'</section>'))+
+    (dis?(plantilla?'<a class="b pri" style="display:flex;align-items:center;justify-content:center" href="#/imprimir/'+p.numero+'">Generar calendario</a>':'<button class="b pri" disabled>Generar calendario</button><p class="sm">'+(d.fotos_borradas?"Las fotos de este pedido ya se han borrado.":"Este diseño aún no tiene plantilla de impresión cargada.")+'</p>'):'<button class="b pri" disabled>Generar calendario</button><p class="sm">Este pedido no tiene disposición guardada.</p>'))+'</section>')))+
    '</div></div></main>';
   enlazarComun();
   $("#pago").onclick=()=>guardarCambios(p,{pagado:!p.pagado});

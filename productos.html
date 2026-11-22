@@ -166,7 +166,7 @@ footer small{display:block;margin-top:14px;opacity:.92}
   <section id="productos" style="padding-top:26px">
     <div class="wrap">
       <div class="tit"><h1 class="display" style="margin:0;font-size:clamp(30px,6.5vw,44px)">Nuestros productos</h1><p>Detalles que emocionan, recuerdos que perduran.</p></div>
-      <div class="rejilla">
+      <div class="rejilla" id="rejilla">
         <article class="prod">
           <div class="foto alto rota"><img class="on" src="img/ejemplo-quelucha.jpg" alt="Ejemplo de calendario de pared con fotos del equipo" loading="lazy"><img src="disenos/raton/miniatura.jpg?v=10" alt="Diseño de calendario Ratón" loading="lazy"><img src="disenos/nido/miniatura.jpg?v=10" alt="Diseño de calendario Nido" loading="lazy"><img src="disenos/conejo/miniatura.jpg?v=10" alt="Diseño de calendario Conejo" loading="lazy"><img src="disenos/colores/miniatura.jpg?v=10" alt="Diseño de calendario Colores" loading="lazy"><span class="etq ok">Disponible</span></div>
           <div class="cuerpo">
@@ -228,11 +228,11 @@ footer small{display:block;margin-top:14px;opacity:.92}
 <script src="visor.js?v=2"></script>
 <script>
 /* Tocar la foto de un producto: se ve en grande y se pasan las demás fotos de esa tarjeta (copias reducidas, no sirven para imprimir) */
-(function(){
+function enlazarVisor(){
   document.querySelectorAll('.prod').forEach(function(t){
     var f=t.querySelector('.foto'), ir=t.querySelector('a.boton'), fotos=f?f.querySelectorAll('img'):[];
-    if(!f||!ir||!fotos.length) return;
-    f.classList.add('ver');
+    if(!f||!ir||!fotos.length||f._visor) return;
+    f._visor=true; f.classList.add('ver');
     var nombre=t.querySelector('h3').textContent;
     f.addEventListener('click',function(){
       var items=[].map.call(fotos,function(im){ return {nombre:nombre, src:im.getAttribute('src')}; });
@@ -241,28 +241,23 @@ footer small{display:block;margin-top:14px;opacity:.92}
         onElegir:function(){ location.href=ir.getAttribute('href'); }});
     });
   });
-})();
-</script>
-<script>
-/* Fotos de las tarjetas: cambian cada 4 segundos; se paran con el ratón encima.
-   Para añadir fotos a otro producto: poner class="foto alto rota" y más <img> dentro. */
-(function(){
-  var SEG=4;
-  document.querySelectorAll('.foto.rota').forEach(function(f,n){
-    var fotos=f.querySelectorAll('img'); if(fotos.length<2) return;
-    var i=0, quieto=false, tarjeta=f.closest('.prod');
-    tarjeta.addEventListener('mouseenter',function(){quieto=true});
-    tarjeta.addEventListener('mouseleave',function(){quieto=false});
-    setTimeout(function(){
-      setInterval(function(){
-        if(quieto||document.hidden) return;
-        fotos[i].classList.remove('on'); i=(i+1)%fotos.length; fotos[i].classList.add('on');
-      },SEG*1000);
-    },n*2000); /* cada tarjeta empieza 2 s después que la anterior */
-  });
-})();
+}
 </script>
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script><!-- siempre los ajustes al día -->
+<script src="catalogo.js?v=1"></script>
+<script>
+/* 2.0: las categorías salen de la base de datos (se cambian en el panel, Catálogo).
+   Si no se pueden leer, se quedan las tarjetas de siempre que hay escritas arriba. */
+(function(){
+  var R=document.getElementById("rejilla");
+  function listo(){ enlazarVisor(); QLCatalogo.rotar(R); }
+  Promise.all([QLCatalogo.categorias(),QLCatalogo.productos()]).then(function(r){
+    if(!r[0].length) return listo();
+    R.innerHTML=r[0].map(function(c){ return QLCatalogo.tarjetaCategoria(c,r[1]); }).join("");
+    listo();
+  }).catch(listo);
+})();
+</script>
 <script>
 (function(){
   var C=window.CONFIG||{};

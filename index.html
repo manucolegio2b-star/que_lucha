@@ -308,6 +308,33 @@ footer small{display:block;margin-top:14px;opacity:.92}
 })();
 </script>
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script><!-- siempre los ajustes al día -->
+<script src="catalogo.js?v=1"></script>
+<script>
+/* 2.0: los productos marcados como «Destacado en la portada» en el panel (Catálogo) salen primero.
+   Se sigue mostrando un total de seis: los destacados ocupan el sitio de algunos de los elegidos al azar. */
+(function(){
+  var Q=window.QLCatalogo, R=document.getElementById("destacados"); if(!Q||!R) return;
+  Promise.all([Q.productos(),Q.categorias()]).then(function(r){
+    var vis={}; r[1].forEach(function(c){ vis[c.id]=c; });
+    var d=r[0].filter(function(p){ return p.destacado&&!p.agotado&&vis[p.categoria]; }).slice(0,6);
+    if(!d.length) return;
+    var antes=R.querySelectorAll(".prod");
+    for(var k=0;k<d.length&&k<antes.length;k++) antes[antes.length-1-k].remove();
+    R.insertAdjacentHTML("afterbegin",d.map(function(p){
+      var f=(p.fotos||[])[0];
+      return '<article class="prod"><div class="foto'+(p.foto_entera?' cal':'')+'">'+(f?'<img src="'+Q.esc(Q.foto(f))+'" alt="'+Q.esc(p.nombre)+'" loading="lazy">':'')+(p.etiqueta?'<span class="etq ok">'+Q.esc(p.etiqueta)+'</span>':'')+'</div>'+
+        '<div class="cuerpo"><p class="tipo">'+Q.esc(vis[p.categoria].nombre)+'</p><h3>'+Q.esc(p.nombre)+'</h3><div class="precios">'+Q.precio(p.precio)+' <span class="iva">IVA incluido</span></div>'+
+        '<a class="boton peq" href="producto.html?p='+encodeURIComponent(p.id)+'">Lo quiero <span aria-hidden="true">→</span></a></div></article>';
+    }).join(""));
+    R.querySelectorAll(".prod").forEach(function(t,n){
+      if(n>=d.length) return;
+      var f=t.querySelector(".foto img"), ir=t.querySelector("a.boton"); if(!f) return;
+      t.querySelector(".foto").classList.add("ver");
+      t.querySelector(".foto").addEventListener("click",function(){ QLVisor.abrir({items:[{nombre:t.querySelector("h3").textContent,src:f.getAttribute("src")}],idx:0,elegido:-1,boton:"Lo quiero",onElegir:function(){ location.href=ir.getAttribute("href"); }}); });
+    });
+  }).catch(function(){});
+})();
+</script>
 <script>
 (function(){
   var C=window.CONFIG||{};

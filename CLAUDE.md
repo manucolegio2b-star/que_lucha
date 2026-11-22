@@ -35,6 +35,17 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 6. Generar `img/cojines/<id>.jpg` (vista en el cojín) renderizando con Chrome headless (`/usr/bin/google-chrome` + Playwright, servidor local `python3 -m http.server`).
 7. Probar con textos largos, subir a `main` y recordar a Manuel que **abra el panel una vez** para que guarde los archivos de imprenta en el almacén privado (luego se puede comprobar en `storage.objects`, bucket `plantillas`).
 
+## Versión 2.0 (rama `v2`, aún no en `main`)
+- Se trabaja en la rama **`v2`**; `main` sigue siendo la web 1.0 publicada. Cloudflare publica la rama como vista previa. Cuando Manuel la dé por buena, se fusiona en `main`.
+- Catálogo que Manuel maneja solo desde **`admin-catalogo.html`** (misma sesión que `admin.html`, enlace «Catálogo» en su menú): categorías y productos (crear, editar, ordenar, ocultar, duplicar, borrar).
+- Base de datos: `supabase_catalogo.sql` (tablas `categorias` y `productos`, almacén público `catalogo` para sus fotos). Hay que ejecutarlo una vez en Supabase (el conector de Supabase falló al conectar el 22-11-2026).
+- Una categoría con `enlace` (Calendarios → `pedir.html`, Cojines → `cojines.html`) lleva a su página hecha a medida; las demás usan `categoria.html?c=<slug>` y `producto.html?p=<id>`. Sin productos sale «Próximamente».
+- `productos.campos` (jsonb) = lo que se pide al cliente: `tipo` texto | parrafo | opcion | fotos, `etiqueta`, `ayuda`, `obligatorio`, `max`, `min`, `opciones`.
+- Pedidos de la tienda: `pedidos.producto = "tienda"`, `modelo` = id del producto, y en `datos.tienda` se guardan nombre, precio, categoría y respuestas (así el pedido se entiende aunque se borre el producto). Fotos del cliente en el bucket `fotos` como siempre.
+- Borrar categoría con productos: el panel obliga a elegir a qué otra categoría pasan. Borrar producto: avisa si tiene pedidos y ofrece ocultarlo.
+- Portada: los productos con «Destacado» salen primero entre los seis de `index.html`.
+- Archivos nuevos: `catalogo.js` (lectura común), `producto.js`, `categoria.html`, `producto.html`, `admin-catalogo.html`. `categoria.html` y `producto.html` comparten cabecera y pie con `productos.html`: si se cambian allí, cambiarlos también aquí.
+
 ## Cosas a tener en cuenta
 - No crear productos con personajes protegidos (Disney, etc.): ya se rechazó un diseño de Mickey y Minnie; ofrecer la misma idea sin los personajes.
 - Textos de cara al cliente: «páginas» (no «hojas») en el calendario de portada y 12 páginas, salvo cuando se habla del papel físico («7 hojas a dos caras»).
