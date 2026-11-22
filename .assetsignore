@@ -1,0 +1,8 @@
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+herramientas
+*.sql
+CLAUDE.md
+LEEME.txt

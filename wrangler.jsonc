@@ -1,0 +1,10 @@
+// Configuración de Cloudflare para publicar la web (solo archivos estáticos).
+// El bloque "previews" permite que cada rama (por ejemplo v2) tenga su propia dirección de prueba.
+{
+  "name": "que-lucha",
+  "compatibility_date": "2026-11-22",
+  "assets": {
+    "directory": "."
+  },
+  "previews": {}
+}
