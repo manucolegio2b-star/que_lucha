@@ -237,12 +237,14 @@ const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con
 
 // ---------- Fichas "así sí / así no" (dibujos propios) ----------
 // retrato(o): o.fondo ("liso"|"cargado"), o.sombra, o.oscura, o.gafas, o.gorra, o.giro (grados), o.cerca, o.boca ("neutra"|"abierta"), o.lado
+// El personaje del logo: cara redonda y mofletuda, tupé castaño, gafas negras de pasta y pijama verde menta.
+// o.gafas: "vista" (por defecto, las suyas de siempre) | "sol"
 function retrato(o){
   o=o||{};
-  const piel="#F4C9A8", pielS="#E3AA86", pelo="#6E3F24", peloO="#4B2816", ropa="url(#qlRopa)";
+  const piel="#F5C3A0", pielS="#E0A27D", pelo="#6A3B22", peloO="#43240F", gafas=o.gafas||"vista";
   let s='<svg viewBox="0 0 120 150" aria-hidden="true"><defs>'+
-    '<linearGradient id="qlRopa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CC6B4"/><stop offset="1" stop-color="#1E9F90"/></linearGradient>'+
-    '<radialGradient id="qlPiel" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FBD9BE"/><stop offset=".7" stop-color="'+piel+'"/><stop offset="1" stop-color="'+pielS+'"/></radialGradient>'+
+    '<linearGradient id="qlRopa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FCBB8"/><stop offset="1" stop-color="#1D9E8F"/></linearGradient>'+
+    '<radialGradient id="qlPiel" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#FCD8BC"/><stop offset=".68" stop-color="'+piel+'"/><stop offset="1" stop-color="'+pielS+'"/></radialGradient>'+
     '<linearGradient id="qlFondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF5F7"/></linearGradient>'+
     '<linearGradient id="qlPared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E3CC"/><stop offset="1" stop-color="#E4CDAE"/></linearGradient>'+
     '</defs>';
@@ -251,34 +253,39 @@ function retrato(o){
     s+='<rect x="6" y="12" width="30" height="24" rx="2" fill="#B5793F"/><rect x="9.5" y="15.5" width="23" height="17" fill="#7FB7D6"/><path d="M9.5 32.5l7-8 5 5 4-3 7 6z" fill="#5E9C4A"/>'+
        '<rect x="88" y="10" width="26" height="34" rx="2" fill="#5B3F2B"/><rect x="91" y="13" width="20" height="28" fill="#F2C94C"/><circle cx="101" cy="24" r="5" fill="#E8705A"/>'+
        '<rect x="0" y="116" width="120" height="5" fill="#C7A983"/>'+
-       '<path d="M104 150v-34" stroke="#4F7A33" stroke-width="3"/><ellipse cx="97" cy="112" rx="11" ry="5.5" fill="#6FA94A" transform="rotate(-20 97 112)"/><ellipse cx="111" cy="106" rx="10" ry="5" fill="#82BD58" transform="rotate(25 111 106)"/><ellipse cx="102" cy="100" rx="8" ry="4.5" fill="#6FA94A" transform="rotate(-60 102 100)"/>';
+       '<path d="M106 150v-34" stroke="#4F7A33" stroke-width="3"/><ellipse cx="99" cy="112" rx="11" ry="5.5" fill="#6FA94A" transform="rotate(-20 99 112)"/><ellipse cx="113" cy="106" rx="10" ry="5" fill="#82BD58" transform="rotate(25 113 106)"/><ellipse cx="104" cy="100" rx="8" ry="4.5" fill="#6FA94A" transform="rotate(-60 104 100)"/>';
   }
   s+='<g'+(o.cerca?' transform="translate(60 72) scale(1.85) translate(-60 -66)"':'')+'>';
-  // cuerpo: pijama de celador con camiseta blanca
-  s+='<path d="M6 152c3-30 25-46 54-46s51 16 54 46z" fill="'+ropa+'"/>'+
-     '<path d="M47 106l13 22 13-22z" fill="#fff"/><path d="M44 104l16 26 16-26" fill="none" stroke="#178276" stroke-width="3.2" stroke-linejoin="round"/>'+
-     '<rect x="50" y="90" width="20" height="20" rx="4" fill="'+piel+'"/><ellipse cx="60" cy="93" rx="11" ry="4" fill="'+pielS+'" opacity=".7"/>';
-  s+='<g'+(o.giro?' transform="rotate('+o.giro+' 60 98)"':'')+'>';
+  // cuerpo ancho: pijama de celador, camiseta blanca, bolsillo con bolígrafo
+  s+='<path d="M2 152c3-31 27-47 58-47s55 16 58 47z" fill="url(#qlRopa)"/>'+
+     '<path d="M45 105l15 23 15-23z" fill="#fff"/><path d="M42 103l18 28 18-28" fill="none" stroke="#168275" stroke-width="3.4" stroke-linejoin="round"/>'+
+     '<path d="M80 128h15v13H80z" fill="none" stroke="#168275" stroke-width="2"/><path d="M84 121v10" stroke="#1B1B1B" stroke-width="2.6" stroke-linecap="round"/>'+
+     '<rect x="49" y="90" width="22" height="18" rx="5" fill="'+piel+'"/><ellipse cx="60" cy="96" rx="13" ry="4" fill="'+pielS+'" opacity=".7"/>';
+  s+='<g'+(o.giro?' transform="rotate('+o.giro+' 60 100)"':'')+'>';
   const dx=o.lado?7:0;
-  // orejas y cara redondita
-  s+=(o.lado?'':'<ellipse cx="87" cy="69" rx="5.5" ry="8.5" fill="'+pielS+'"/>')+'<ellipse cx="'+(33+dx*.4)+'" cy="69" rx="5.5" ry="8.5" fill="'+pielS+'"/>';
-  s+='<ellipse cx="60" cy="67" rx="28.5" ry="29.5" fill="url(#qlPiel)"/>';
-  // pelo castaño con tupé
-  s+='<path d="M32.5 64c-3-23 9-38 28-38s31 13 27.5 37c-2-8-5-13-9-15-13 4-27 3-38-2-4 4-6.5 10-8.5 18z" fill="'+pelo+'"/>'+
-     '<path d="M37 45c3-15 21-24 37-17 9 4 13 12 12 20-6-9-17-13-29-11-8-5-15-2-20 8z" fill="'+peloO+'"/>'+
-     '<path d="M44 36c8-7 22-8 31-2" stroke="#9A5E39" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>';
+  // orejas
+  s+=(o.lado?'':'<ellipse cx="91" cy="70" rx="5.5" ry="8" fill="'+pielS+'"/>')+'<ellipse cx="'+(29+dx*.4)+'" cy="70" rx="5.5" ry="8" fill="'+pielS+'"/>';
+  // cara redonda y mofletuda con papada suave
+  s+='<path d="M60 37c18.5 0 31 11.5 31 29.5 0 9-1.5 15.5-4.5 21C81.5 96 72 100 60 100s-21.5-4-26.5-12.5c-3-5.5-4.5-12-4.5-21C29 48.5 41.5 37 60 37z" fill="url(#qlPiel)"/>';
+  s+='<path d="M49 98q11 5 22 0" stroke="'+pielS+'" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>';
+  // pelo: base corta + tupé con mechones
+  s+='<path d="M29.5 64c-3.5-23 10-37 30.5-37s34 13 31 35c-2.5-7-5.5-11-9.5-13-11 3.5-30 3.5-41-.5-5 4-8.5 9-11 15.5z" fill="'+pelo+'"/>'+
+     '<path d="M34 48c-3-11 5-20 13-22-2.5 3-2.5 6-1.5 8 4-9 14-13 23-10.5-3.5 1.5-4.5 3.5-4.5 6 7-5 16-3 20.5 3.5-5-1-8 0-9.5 2 4.5 1.5 7.5 4.5 8.5 9-10-6.5-24-7.5-36-4.5-6-1.5-10.5.5-13.5 9z" fill="'+peloO+'"/>'+
+     '<path d="M48 33c6-4 15-5 22-2M70 31c5 0 9 2 12 5" stroke="#9A5E39" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>';
   // cejas, ojos, nariz, mofletes
-  s+='<path d="M'+(43+dx)+' 57q7-4.5 13-1M'+(64+dx)+' 56q6-3.5 13 1" stroke="'+peloO+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
-  s+='<ellipse cx="'+(50+dx)+'" cy="65" rx="2.7" ry="3.2" fill="#2A1C14"/><ellipse cx="'+(70+dx)+'" cy="65" rx="2.7" ry="3.2" fill="#2A1C14"/>'+
-     '<circle cx="'+(51+dx)+'" cy="64" r=".9" fill="#fff"/><circle cx="'+(71+dx)+'" cy="64" r=".9" fill="#fff"/>';
-  s+='<path d="M'+(60+dx)+' 67q-3.5 8 1.5 9" stroke="#D08B6A" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-  s+='<circle cx="'+(43+dx*.8)+'" cy="78" r="6.5" fill="#F39A86" opacity=".35"/><circle cx="'+(77+dx*.4)+'" cy="78" r="6.5" fill="#F39A86" opacity=".35"/>';
+  s+='<path d="M'+(41+dx)+' 56q8-5 15-1.5M'+(64+dx)+' 54.5q7-3.5 15 1.5" stroke="'+peloO+'" stroke-width="3.8" fill="none" stroke-linecap="round"/>';
+  s+='<ellipse cx="'+(49.5+dx)+'" cy="65" rx="2.6" ry="3" fill="#2A1C14"/><ellipse cx="'+(70.5+dx)+'" cy="65" rx="2.6" ry="3" fill="#2A1C14"/>'+
+     '<circle cx="'+(50.4+dx)+'" cy="64" r=".9" fill="#fff"/><circle cx="'+(71.4+dx)+'" cy="64" r=".9" fill="#fff"/>';
+  s+='<path d="M'+(60+dx)+' 68q-4 8 1.5 9.5" stroke="#CF8662" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+  s+='<circle cx="'+(41+dx*.8)+'" cy="80" r="7.5" fill="#F2917C" opacity=".38"/><circle cx="'+(79+dx*.4)+'" cy="80" r="7.5" fill="#F2917C" opacity=".38"/>';
   s+=o.boca==="abierta"
-    ? '<path d="M'+(47+dx)+' 81q13 18 26 0z" fill="#8E3B36"/><path d="M'+(49+dx)+' 81.6h22q-1.2 3.4-3 4.6h-16q-1.8-1.2-3-4.6z" fill="#fff"/><path d="M'+(54+dx)+' 91q6 3 12 0" fill="#E57373" opacity=".8"/>'
-    : '<path d="M'+(53+dx)+' 85q7 2.6 14 0" stroke="#A55444" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-  if(o.gafas) s+='<g fill="#fff" fill-opacity=".18" stroke="#1B1B1B" stroke-width="3.2"><rect x="'+(39+dx)+'" y="58" width="19" height="13" rx="3.5"/><rect x="'+(62+dx)+'" y="58" width="19" height="13" rx="3.5"/></g><path d="M'+(58+dx)+' 63h4M'+(39+dx)+' 62l-6-2M'+(81+dx)+' 62l6-2" stroke="#1B1B1B" stroke-width="3" stroke-linecap="round"/><path d="M'+(42+dx)+' 61l4-2M'+(65+dx)+' 61l4-2" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>';
-  if(o.gorra) s+='<path d="M32 52c0-18 12-28 28-28s28 10 28 28z" fill="#E8705A"/><path d="M30 52h60q11 0 13 6H30z" fill="#C4513D"/><path d="M60 24v28" stroke="#C4513D" stroke-width="1.6" opacity=".6"/><circle cx="60" cy="24.5" r="3" fill="#C4513D"/>';
-  if(o.sombra) s+='<path d="M60 38a27.5 29 0 0 1 0 58z" fill="#1A1F24" opacity=".45"/><ellipse cx="87" cy="69" rx="5.5" ry="8.5" fill="#1A1F24" opacity=".45"/>';
+    ? '<path d="M'+(46+dx)+' 83q14 19 28 0z" fill="#8E3B36"/><path d="M'+(48+dx)+' 83.6h24q-1.3 3.6-3.2 4.8h-17.6q-1.9-1.2-3.2-4.8z" fill="#fff"/><path d="M'+(53+dx)+' 93.5q7 3 14 0" fill="#E57373" opacity=".8"/>'
+    : '<path d="M'+(52+dx)+' 87q8 3.2 16 0" stroke="#A55444" stroke-width="2.7" fill="none" stroke-linecap="round"/>';
+  // gafas de pasta negras (las suyas) o gafas de sol
+  if(gafas==="sol") s+='<g stroke="#111" stroke-width="3.4"><rect x="'+(38+dx)+'" y="58" width="20" height="14" rx="4" fill="#1F2328"/><rect x="'+(62+dx)+'" y="58" width="20" height="14" rx="4" fill="#1F2328"/></g><path d="M'+(58+dx)+' 63h4M'+(38+dx)+' 62l-8-2M'+(82+dx)+' 62l8-2" stroke="#111" stroke-width="3.2" stroke-linecap="round"/><path d="M'+(41+dx)+' 61l5-2.5M'+(65+dx)+' 61l5-2.5" stroke="#fff" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>';
+  else if(gafas==="vista") s+='<g fill="#fff" fill-opacity=".12" stroke="#151515" stroke-width="3.6"><rect x="'+(38+dx)+'" y="58" width="20" height="14" rx="3.5"/><rect x="'+(62+dx)+'" y="58" width="20" height="14" rx="3.5"/></g><path d="M'+(58+dx)+' 63h4M'+(38+dx)+' 62l-8-2M'+(82+dx)+' 62l8-2" stroke="#151515" stroke-width="3.2" stroke-linecap="round"/>';
+  if(o.gorra) s+='<path d="M28 52c0-19 13-29 32-29s32 10 32 29z" fill="#E8705A"/><path d="M26 52h66q12 0 14 6H26z" fill="#C4513D"/><path d="M60 23v29" stroke="#C4513D" stroke-width="1.6" opacity=".6"/><circle cx="60" cy="23.5" r="3" fill="#C4513D"/>';
+  if(o.sombra) s+='<path d="M60 37c18.5 0 31 11.5 31 29.5 0 9-1.5 15.5-4.5 21C81.5 96 72 100 60 100z" fill="#1A1F24" opacity=".45"/><ellipse cx="91" cy="70" rx="5.5" ry="8" fill="#1A1F24" opacity=".45"/>';
   s+='</g></g>';
   if(o.oscura) s+='<rect width="120" height="150" fill="#0C1A24" opacity=".36"/>';
   if(o.cerca) s+='<path d="M9 9h15M9 9v15M111 9H96M111 9v15" stroke="#E5484D" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
@@ -288,7 +295,7 @@ function retrato(o){
 const FICHAS=[
   {t:"Luz de frente",d:"Ponte mirando a una ventana. Sin sombras en media cara ni foto a oscuras.",bien:{},mal:{sombra:true,oscura:true}},
   {t:"Fondo liso y claro",d:"Una pared blanca o clara detrás. Nada de cuadros, plantas ni muebles.",bien:{},mal:{fondo:"cargado"}},
-  {t:"Sin gafas ni gorra",d:"Cara, frente y orejas despejadas. Quítate gafas, gorras y diademas.",bien:{},mal:{gafas:true,gorra:true}},
+  {t:"Gafas de vista sí, de sol no",d:"Si siempre llevas gafas graduadas, déjatelas puestas: cristales transparentes, sin reflejos y con los ojos bien visibles. Fuera gafas de sol, gorras y diademas.",bien:{},mal:{gafas:"sol",gorra:true}},
   {t:"Cabeza recta y de frente",d:"Mira directo a la cámara, sin inclinar ni girar la cabeza.",bien:{},mal:{giro:-13,lado:true}},
   {t:"Ni muy cerca ni muy lejos",d:"Que se vea la cabeza entera con un poco de hueco por arriba y hasta los hombros.",bien:{},mal:{cerca:true}},
   {t:"Gesto neutro",d:"Boca cerrada y cara relajada. Nada de sonreír enseñando los dientes.",bien:{},mal:{boca:"abierta"}}
