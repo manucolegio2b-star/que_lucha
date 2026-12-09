@@ -172,7 +172,6 @@ async function procesar(origen){
   try{
     const r=await FC.analizar(origen);
     S.resultado=r;
-    if(!r.disponible){ S.paso="foto"; S.aviso=r.dura[0]||"No se ha podido usar esta foto."; pintarFoto(); return; }
   }catch(e){ console.error(e); S.paso="foto"; S.aviso="No se ha podido procesar la foto. Prueba otra vez."; pintarFoto(); return; }
   pintarRevisar();
 }
@@ -185,17 +184,23 @@ function quitarCargando(){ const ov=$("#ov"); if(ov) ov.remove(); }
 // ---------- Paso 2: revisar el resultado ----------
 function pintarRevisar(){
   quitarCargando();
-  const r=S.resultado, chips=(r.avisos||[]).map(a=>'<div class="chk aviso"><i>!</i><span>'+esc(a)+'</span></div>').join("")||'<div class="chk ok"><i>✓</i><span>Todo parece correcto.</span></div>';
+  const r=S.resultado;
+  const chips=(r.checks||[]).map(c=>{
+    const cls=c.ok?"ok":(c.bloquea?"mal":"aviso");
+    const ico=c.ok?"✓":"!";
+    const txt=c.ok?(c.nombre+' <span style="color:#1B7F4B;font-weight:600">· correcto</span>'):(c.mensaje||c.nombre);
+    return '<div class="chk '+cls+'"><i>'+ico+'</i><span>'+txt+'</span></div>';
+  }).join("");
   app.innerHTML=cab+
     '<div class="head"><h1>Revisa tu foto</h1><p class="sub">Así quedaría recortada al tamaño de carné (32 × 26 mm), con el fondo en blanco.</p></div>'+
     '<div class="card"><div class="previsualiza">'+
       '<div class="foto"><img id="prev" alt="Tu foto recortada"><span>Vista previa</span></div>'+
       '<div class="comprobacion">'+chips+'</div>'+
-    '</div>'+(window.QLCalidad?QLCalidad.enlace():'')+'</div>'+
-    '<div class="acciones" style="max-width:none"><button type="button" class="btn2" id="repetir">Repetir la foto</button><button type="button" class="btn" id="seguir">Esta foto vale, seguir</button></div>';
+    '</div>'+(r.bloqueado?'<div class="bad">La imagen no pasa los controles automáticos. Repite la foto para poder seguir.</div>':'')+(window.QLCalidad?QLCalidad.enlace():'')+'</div>'+
+    '<div class="acciones" style="max-width:none"><button type="button" class="btn2" id="repetir">Repetir la foto</button><button type="button" class="btn" id="seguir"'+(r.bloqueado?" disabled":"")+'>Esta foto vale, seguir</button></div>';
   const img=$("#prev"); if(img) img.src=r.canvas.toDataURL("image/jpeg",0.9);
   $("#repetir").onclick=()=>{ S.paso="foto"; S.aviso=""; pintarFoto(); };
-  $("#seguir").onclick=()=>{
+  if(!r.bloqueado) $("#seguir").onclick=()=>{
     const fotos=[{nombre:"Foto de carné", ppp:r.ppp, src:r.canvas.toDataURL("image/jpeg",0.85)}];
     if(window.QLCalidad) QLCalidad.antesDePedir(fotos,()=>{ S.paso="datos"; pintarDatos(); },FC.TRAMOS_PPP);
     else { S.paso="datos"; pintarDatos(); }
@@ -276,7 +281,7 @@ async function enviar(){
     const d=S.datos;
     const respuestas=[
       {etiqueta:"Modalidad",tipo:"opcion",valor:S.modo==="impresas"?"Digital + 8 copias impresas":"Solo archivo digital"},
-      {etiqueta:"Comprobación automática",tipo:"texto",valor:(r.avisos&&r.avisos.length)?("Avisos: "+r.avisos.join(" · ")):"Todos los controles superados"},
+      {etiqueta:"Comprobación automática",tipo:"texto",valor:(()=>{ const malos=(r.checks||[]).filter(c=>!c.ok).map(c=>c.nombre); return malos.length?("Avisos: "+malos.join(", ")):"Todos los controles superados"; })()},
       {etiqueta:"Resolución",tipo:"texto",valor:r.ppp?(r.ppp+" ppp"):"No calculada"}
     ];
     const fotos=r.original?[rutaProcesada,rutaOriginal]:[rutaProcesada];

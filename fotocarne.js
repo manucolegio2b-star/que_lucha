@@ -104,41 +104,62 @@ function geometria(lm,w,h){
 
 // ---------- Analizar una foto y preparar el recorte ----------
 // Devuelve {disponible, dura:[motivos que impiden seguir], avisos:[motivos que solo avisan], canvas, ppp}
+// Añade un control a la lista, con el mismo formato que se pinta en pantalla:
+// {nombre, ok, mensaje, bloquea}. bloquea=true impide seguir (solo "Rostro único").
+function nuevosChecks(){
+  const checks=[];
+  return {checks, add:(nombre,ok,bien,mal,bloquea)=>checks.push({nombre,ok,mensaje:ok?bien:mal,bloquea:!!bloquea&&!ok})};
+}
+
 async function analizar(origen){
   const shot=await aCanvas(origen);
-  const dura=[], avisos=[];
+  const {checks,add}=nuevosChecks();
   let mediapipe=true;
   try{ await cargar(); }catch(e){ mediapipe=false; }
 
   if(!mediapipe){
-    avisos.push("No se ha podido comprobar la foto automáticamente (sin conexión). La revisaremos nosotros antes de imprimir.");
-    return {disponible:true, dura, avisos, canvas:recortarCentro(shot), original:shot, ppp:null, geom:null};
+    add("Comprobación automática",false,"","No se ha podido comprobar la foto automáticamente (sin conexión). La revisaremos nosotros a mano antes de imprimir.",false);
+    return {bloqueado:false, checks, canvas:recortarCentro(shot), original:shot, ppp:null, geom:null};
   }
 
   const r=await una(faceMesh,shot);
   const caras=(r.multiFaceLandmarks||[]);
-  if(caras.length===0){ dura.push("No se ha detectado ninguna cara. Repite la foto con más luz y de frente."); return {disponible:false,dura,avisos,original:shot}; }
-  if(caras.length>1){ dura.push("Se ha detectado más de una persona. Hazte la foto tú solo/a."); return {disponible:false,dura,avisos,original:shot}; }
+  const nCaras=caras.length;
+  add("Rostro único", nCaras===1,
+    "Se ha detectado una persona.",
+    nCaras===0?"No se ha detectado ninguna cara. Ponte más cerca, con más luz y mirando de frente.":"Se ha detectado más de una persona. Hazte la foto tú solo/a.",
+    true);
+  if(nCaras!==1){
+    // Sin una sola cara no se puede medir el resto: se deja constancia y se devuelve sin recorte.
+    add("Rostro completo",false,"","No se puede comprobar sin ver bien tu cara.",false);
+    add("Mirada de frente",false,"","No se puede comprobar sin ver bien tu cara.",false);
+    add("Cabeza recta",false,"","No se puede comprobar sin ver bien tu cara.",false);
+    const q=calidadImagen(shot,{x:0,y:0,w:shot.width,h:shot.height});
+    add("Luz adecuada", q.brillo>=LIM.brillo[0]&&q.brillo<=LIM.brillo[1], "Hay buena luz.", q.brillo<LIM.brillo[0]?"La foto se ve algo oscura.":"La foto se ve algo quemada por el flash o la luz.", false);
+    add("Contraste suficiente", q.contraste>=LIM.contraste, "El contraste es correcto.", "La foto tiene poco contraste (luz muy plana).", false);
+    add("Nitidez", q.nitidez>=LIM.nitidez, "La foto está nítida.", "La foto parece poco nítida. Limpia la cámara, quédate quieto y repite.", false);
+    return {bloqueado:true, checks, canvas:recortarCentro(shot), original:shot, ppp:null, geom:null};
+  }
 
   const geo=geometria(caras[0],shot.width,shot.height);
-  if(geo.tiltDeg>LIM.tilt) avisos.push("Parece que la cabeza está algo ladeada.");
-  if(geo.yawRatio>LIM.yaw) avisos.push("Parece que la cara no está del todo de frente.");
+  add("Rostro completo", true, "Se ve la cabeza entera.", "", false); // los márgenes se comprueban más abajo, tras calcular el recorte
+  add("Mirada de frente", geo.yawRatio<=LIM.yaw, "Mirando de frente.", "Parece que la cara no está del todo de frente. Mira directamente a la cámara.", false);
+  add("Cabeza recta", geo.tiltDeg<=LIM.tilt, "La cabeza está recta.", "Parece que la cabeza está algo ladeada. Endereza la cabeza, sin inclinarla.", false);
 
   const q=calidadImagen(shot,{x:geo.minX,y:geo.coronilla,w:geo.maxX-geo.minX,h:geo.altoCabeza});
-  if(q.brillo<LIM.brillo[0]) avisos.push("La foto se ve algo oscura.");
-  else if(q.brillo>LIM.brillo[1]) avisos.push("La foto se ve algo quemada por el flash o la luz.");
-  if(q.contraste<LIM.contraste) avisos.push("La foto tiene poco contraste (luz muy plana).");
-  if(q.nitidez<LIM.nitidez) avisos.push("La foto parece poco nítida. Limpia la cámara y no te muevas.");
+  add("Luz adecuada", q.brillo>=LIM.brillo[0]&&q.brillo<=LIM.brillo[1],
+    "Hay buena luz.", q.brillo<LIM.brillo[0]?"La foto se ve algo oscura. Busca una luz suave de frente.":"La foto se ve algo quemada por el flash o la luz.", false);
+  add("Contraste suficiente", q.contraste>=LIM.contraste, "El contraste es correcto.", "La foto tiene poco contraste; evita contraluces.", false);
+  add("Nitidez", q.nitidez>=LIM.nitidez, "La foto está nítida.", "La foto parece poco nítida. Limpia la cámara, quédate quieto y repite.", false);
 
   // Recorte: la cabeza debe ocupar CABEZA_FRAC del alto final, con MARGEN_SUP de aire arriba
   const escala=(OUT_H*CABEZA_FRAC)/geo.altoCabeza;
   const altoFuente=OUT_H/escala, anchoFuente=OUT_W/escala;
   const arribaFuente=geo.coronilla-altoFuente*MARGEN_SUP;
   const izqFuente=geo.centroX-anchoFuente/2;
-  // Márgenes: ¿la cara queda dentro de la foto original con hueco a los lados?
-  if(izqFuente<shot.width*LIM.margenX*-1 || izqFuente+anchoFuente>shot.width*(1+LIM.margenX))
-    avisos.push("Acércate o aléjate un poco para que la cabeza entre entera.");
-  if(arribaFuente<-shot.height*LIM.margenYsup) avisos.push("Falta espacio por encima de la cabeza; aléjate un poco.");
+  // Márgenes: ¿la cara queda dentro de la foto original con hueco a los lados? (corrige el check "Rostro completo" de arriba)
+  const cabe=!(izqFuente<shot.width*LIM.margenX*-1 || izqFuente+anchoFuente>shot.width*(1+LIM.margenX) || arribaFuente<-shot.height*LIM.margenYsup);
+  if(!cabe){ const c=checks.find(c=>c.nombre==="Rostro completo"); c.ok=false; c.mensaje="Falta margen alrededor de la cabeza; aléjate un poco y repite."; }
 
   // Fondo blanco automático
   let limpio=shot;
@@ -154,7 +175,7 @@ async function analizar(origen){
       tg.fillStyle="#ffffff"; tg.fillRect(0,0,tmp.width,tmp.height);
       limpio=tmp;
     }
-  }catch(e){ avisos.push("No se ha podido limpiar el fondo automáticamente."); }
+  }catch(e){ add("Fondo blanco",false,"","No se ha podido poner el fondo en blanco automáticamente.",false); }
 
   const out=document.createElement("canvas"); out.width=OUT_W; out.height=OUT_H;
   const og=out.getContext("2d"); og.imageSmoothingEnabled=true; og.imageSmoothingQuality="high";
@@ -166,7 +187,7 @@ async function analizar(origen){
     Math.min(OUT_W,(shot.width-Math.max(0,izqFuente))*escala),Math.min(OUT_H,(shot.height-Math.max(0,arribaFuente))*escala));
 
   const ppp=Math.round((anchoFuente)/(MM_ANCHO/25.4));
-  return {disponible:true, dura, avisos, canvas:out, original:shot, ppp, geom:geo};
+  return {bloqueado:false, checks, canvas:out, original:shot, ppp, geom:geo};
 }
 
 // Recorte simple de reserva (centrado) cuando no hay comprobación automática disponible
