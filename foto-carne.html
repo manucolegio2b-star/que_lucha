@@ -67,11 +67,28 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .plan li{display:flex;gap:8px;align-items:flex-start}
 .plan li svg{flex:none;margin-top:2px;color:#13A4AA}
 .plan .btn,.plan .btn2{flex:none;margin-top:auto}
-.consejos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.consejo{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px rgba(17,24,39,.05)}
-.consejo .e{font-size:22px;line-height:1}
-.consejo b{font-size:14.5px;color:#0C2B4B}
-.consejo span{font-size:13px;color:#5B6472;line-height:1.4}
+.fichas{display:grid;grid-template-columns:1fr;gap:12px}
+.ficha{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(17,24,39,.06)}
+.ficha .par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.ficha figure svg{width:100%;height:auto;display:block;border-radius:10px;border:2px solid #DCF5E6}
+.ficha figure.mal svg{border-color:#FBD5CF}
+.ficha figcaption{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:800;color:#1B7F4B}
+.ficha figure.mal figcaption{color:#B42318}
+.ficha figcaption i{width:18px;height:18px;border-radius:50%;background:#DCF5E6;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+.ficha figure.mal figcaption i{background:#FDE7E4}
+.ficha .n{display:flex;align-items:center;gap:8px}
+.ficha .n em{flex:none;width:24px;height:24px;border-radius:50%;background:#0C2B4B;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ficha b{font-size:15px;color:#0C2B4B}
+.ficha span.t{font-size:13px;color:#5B6472;line-height:1.4}
+@media(max-width:819px){
+  .fichas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;gap:12px;margin:0 -20px;padding:4px 20px 10px;scrollbar-width:none}
+  .fichas::-webkit-scrollbar{display:none}
+  .ficha{flex:0 0 78%;max-width:300px;scroll-snap-align:start}
+}
+@media(min-width:820px){ .fichas{grid-template-columns:repeat(3,1fr)} }
+.desliza{font-size:12.5px;color:#6B7280;display:flex;align-items:center;gap:6px}
+@media(min-width:820px){ .desliza{display:none} }
 /* Barra de progreso del pedido */
 .progreso{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#9AA4B2}
 .progreso div{display:flex;align-items:center;gap:6px}
@@ -85,7 +102,6 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
   .ruta{grid-template-columns:repeat(3,1fr)}
   .ruta>div{padding:70px 20px 20px;min-height:0}
   .planes{grid-template-columns:1fr 1fr}
-  .consejos{grid-template-columns:repeat(4,1fr)}
 }
 .guia{display:flex;gap:10px;align-items:flex-start;background:#E6F6F6;border:1.5px solid #13A4AA;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#0B5F63}
 .guia b{color:#0B5F63}
@@ -218,6 +234,56 @@ const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con
   '<g transform="translate(14 40)" filter="url(#sh)"><rect width="206" height="44" rx="22" fill="#fff"/><circle cx="24" cy="22" r="11" fill="#E6F6F6"/><circle cx="24" cy="22" r="5" fill="#fff" stroke="#13A4AA" stroke-width="2"/><text x="44" y="27" font-family="Segoe UI,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#0C2B4B">Fondo blanco automático</text></g>'+
   '</svg>';
 
+// ---------- Fichas "así sí / así no" (dibujos propios) ----------
+// retrato(o): o.fondo ("liso"|"cargado"), o.sombra, o.oscura, o.gafas, o.gorra, o.giro (grados), o.cerca, o.boca ("neutra"|"abierta"), o.lado
+function retrato(o){
+  o=o||{};
+  const piel="#EBC8AD", pelo="#3B2F2A", ropa="#0B8A90";
+  let s='<svg viewBox="0 0 104 128" aria-hidden="true">';
+  s+='<rect width="104" height="128" fill="'+(o.oscura?"#9AA3AA":o.fondo==="cargado"?"#E9DCC8":"#F7F9FA")+'"/>';
+  if(o.fondo==="cargado"){
+    s+='<rect x="6" y="10" width="26" height="20" rx="2" fill="#C98F5B"/><rect x="9" y="13" width="20" height="14" fill="#8FC1D9"/>'+
+       '<rect x="74" y="16" width="22" height="28" rx="2" fill="#7A5C3E"/><rect x="77" y="19" width="16" height="22" fill="#F2C94C"/>'+
+       '<path d="M88 128V92" stroke="#5A7D3A" stroke-width="3"/><ellipse cx="82" cy="92" rx="9" ry="5" fill="#6FA14A"/><ellipse cx="94" cy="98" rx="8" ry="4.5" fill="#6FA14A"/>'+
+       '<rect x="0" y="100" width="104" height="4" fill="#CDBA9C"/>';
+  }
+  s+='<g'+(o.cerca?' transform="translate(52 66) scale(1.75) translate(-52 -60)"':'')+'>';
+  s+='<path d="M14 130c3-26 18-38 38-38s35 12 38 38z" fill="'+ropa+'"/><rect x="45" y="76" width="14" height="18" fill="'+piel+'"/>';
+  s+='<g'+(o.giro?' transform="rotate('+o.giro+' 52 84)"':'')+'>';
+  const dx=o.lado?6:0; // cara girada: rasgos desplazados
+  s+='<ellipse cx="52" cy="58" rx="20" ry="24" fill="'+piel+'"/>';
+  s+='<ellipse cx="'+(31+dx*.3)+'" cy="60" rx="3.5" ry="6" fill="'+piel+'"/>'+(o.lado?'':'<ellipse cx="73" cy="60" rx="3.5" ry="6" fill="'+piel+'"/>');
+  s+='<path d="M31 54c-2-18 9-28 21-28s23 9 21 28c-3-9-9-14-21-14s-18 5-21 14z" fill="'+pelo+'"/>';
+  s+='<circle cx="'+(44+dx)+'" cy="58" r="2.3" fill="#2A2A2A"/><circle cx="'+(60+dx)+'" cy="58" r="2.3" fill="#2A2A2A"/>';
+  s+='<path d="M'+(48+dx)+' 53q-4-2-7 0M'+(64+dx)+' 53q-4-2-7 0" stroke="'+pelo+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  s+=o.boca==="abierta"
+    ? '<path d="M'+(42+dx)+' 69q10 13 20 0z" fill="#7A2E2E"/><path d="M'+(43.5+dx)+' 69.5h17q-1 3-2 3.5h-13q-1-.5-2-3.5z" fill="#fff"/>'
+    : '<path d="M'+(46+dx)+' 71q6 1.5 12 0" stroke="#9A5A4A" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  if(o.gafas) s+='<g fill="none" stroke="#1F2328" stroke-width="2.2"><circle cx="'+(44+dx)+'" cy="58" r="7"/><circle cx="'+(60+dx)+'" cy="58" r="7"/><path d="M'+(51+dx)+' 57h2M'+(37+dx)+' 57l-6-2M'+(67+dx)+' 57l6-2"/></g><g fill="#fff" opacity=".5"><circle cx="'+(42+dx)+'" cy="55" r="2"/><circle cx="'+(58+dx)+'" cy="55" r="2"/></g>';
+  if(o.gorra) s+='<path d="M30 44c0-14 10-21 22-21s22 7 22 21z" fill="#E07A5F"/><path d="M28 44h50q8 0 10 4H28z" fill="#C4614A"/><circle cx="52" cy="23" r="2.5" fill="#C4614A"/>';
+  if(o.sombra) s+='<path d="M52 34a20 24 0 0 1 0 48z" fill="#1F2328" opacity=".42"/><ellipse cx="73" cy="60" rx="3.5" ry="6" fill="#1F2328" opacity=".42"/>';
+  s+='</g></g>';
+  if(o.oscura) s+='<rect width="104" height="128" fill="#0C1A24" opacity=".38"/>';
+  if(o.cerca) s+='<path d="M8 8h14M8 8v14M96 8H82M96 8v14" stroke="#B42318" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  return s+'</svg>';
+}
+const FICHAS=[
+  {t:"Luz de frente",d:"Ponte mirando a una ventana. Sin sombras en media cara ni foto a oscuras.",bien:{},mal:{sombra:true,oscura:true}},
+  {t:"Fondo liso y claro",d:"Una pared blanca o clara detrás. Nada de cuadros, plantas ni muebles.",bien:{},mal:{fondo:"cargado"}},
+  {t:"Sin gafas ni gorra",d:"Cara, frente y orejas despejadas. Quítate gafas, gorras y diademas.",bien:{},mal:{gafas:true,gorra:true}},
+  {t:"Cabeza recta y de frente",d:"Mira directo a la cámara, sin inclinar ni girar la cabeza.",bien:{},mal:{giro:-13,lado:true}},
+  {t:"Ni muy cerca ni muy lejos",d:"Que se vea la cabeza entera con un poco de hueco por arriba y hasta los hombros.",bien:{},mal:{cerca:true}},
+  {t:"Gesto neutro",d:"Boca cerrada y cara relajada. Nada de sonreír enseñando los dientes.",bien:{},mal:{boca:"abierta"}}
+];
+function fichas(){
+  return '<div class="fichas">'+FICHAS.map((f,i)=>
+    '<div class="ficha"><div class="par">'+
+      '<figure class="bien">'+retrato(f.bien)+'<figcaption><i>✓</i>Así sí</figcaption></figure>'+
+      '<figure class="mal">'+retrato(f.mal)+'<figcaption><i>✕</i>Así no</figcaption></figure>'+
+    '</div><div class="n"><em>'+(i+1)+'</em><b>'+esc(f.t)+'</b></div><span class="t">'+esc(f.d)+'</span></div>').join("")+'</div>'+
+    '<div class="desliza">Desliza para ver los '+FICHAS.length+' consejos →</div>';
+}
+
 function barra(n){
   const pasos=["Foto","Revisión","Tus datos"];
   return '<div class="progreso" aria-label="Paso '+n+' de 3">'+pasos.map((p,i)=>(i?'<hr>':'')+'<div class="'+(i+1<n?"hecho":i+1===n?"act":"")+'"><i>'+(i+1<n?"✓":(i+1))+'</i>'+p+'</div>').join("")+'</div>';
@@ -255,12 +321,7 @@ function pintarInicio(){
           '<button type="button" class="btn" data-plan="impresas">Elegir con copias</button></div>'+
       '</div></section>'+
     '<section class="seccion"><span class="eti">Consejos</span><h2 class="tit">Para que salga a la primera.</h2>'+
-      '<div class="consejos">'+
-        '<div class="consejo"><span class="e">☀️</span><b>Luz de frente</b><span>Mejor junto a una ventana, sin sombras en la cara.</span></div>'+
-        '<div class="consejo"><span class="e">🧱</span><b>Pared lisa</b><span>Un fondo claro y sin dibujos facilita el fondo blanco.</span></div>'+
-        '<div class="consejo"><span class="e">👓</span><b>Sin gafas ni gorra</b><span>La cara y las orejas bien despejadas.</span></div>'+
-        '<div class="consejo"><span class="e">😐</span><b>Gesto neutro</b><span>Boca cerrada y mirando de frente a la cámara.</span></div>'+
-      '</div></section>'+
+      fichas()+'</section>'+
     '<div class="nota" style="padding-top:8px">No es un servicio oficial: el organismo donde la presentes decide si la acepta. Si te la rechazan por la foto, te la repetimos.</div>';
   const ir=()=>{ S.paso="foto"; S.aviso=""; pintarFoto(); window.scrollTo(0,0); };
   $("#empezar").onclick=ir;
@@ -272,9 +333,10 @@ function pintarInicio(){
 function pintarFoto(){
   app.innerHTML='<div class="top">'+LOGO+'<button type="button" class="back" id="volver">'+ICO_BACK+'Volver</button></div>'+
     barra(1)+
-    '<div class="head"><h1>Hazte la foto</h1><p class="sub">Coloca la cara dentro del óvalo, mira a la cámara y no sonrías con la boca abierta.</p></div>'+
+    '<div class="head"><h1>Antes de la foto</h1><p class="sub">Echa un vistazo a estos consejos: así sale bien a la primera.</p></div>'+
+    fichas()+
+    '<div class="head" style="padding-top:6px"><h2 style="font-size:22px">Hazte la foto</h2><p class="sub">Coloca la cara dentro del óvalo y mira a la cámara.</p></div>'+
     '<div class="card">'+
-      '<div class="guia"><span>📸</span><div><b>Antes de empezar:</b> luz de frente (junto a una ventana), una pared lisa y clara detrás, y sin gafas ni gorra.</div></div>'+
       '<div class="captura">'+
         '<div class="visor'+(S.camara?'':' vacio')+'" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
           '<div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="#fff" fill-opacity=".55" stroke="#13A4AA" stroke-width="3" stroke-dasharray="8 7"/></svg></div><div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#0B7C82;font-size:13.5px;font-weight:600">'+CAM+'<span>Tu cara irá aquí</span></div>')+'</div>'+
