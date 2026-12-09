@@ -54,7 +54,7 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - Precios en `fotocarne.js` (`PRECIOS`): solo digital 5,90 €, digital + 8 copias impresas 8 €. Fácil de cambiar ahí.
 - Pago y entrega en persona en la tienda, como el resto de productos.
 - La original del cliente se envía a tamaño completo y JPG al 100 % (`originalCompleto`), no con `MAX_PX`/`CALIDAD` de `config.js`. La cámara de la web usa `ImageCapture.takePhoto()` (resolución del sensor) donde existe; si no, un fotograma del vídeo.
-- En `admin.html`, los pedidos de foto de carné (`esCarne`) tienen la caja «Hoja para imprimir»: genera un JPG de 10 × 15 cm apaisado a 200 ppp (1181 × 787 px, `HOJA_CARNE`) con 8 copias de 26 × 32 mm en 2 filas de 4 y marcas de corte, con la foto recortada; se ve en grande y se descarga (`carne_<pedido>_10x15.jpg`).
+- En `admin.html`, los pedidos de foto de carné (`esCarne`) tienen la caja «Hoja para imprimir»: genera un JPG de 10 × 15 cm apaisado a 200 ppp (1181 × 787 px, `HOJA_CARNE`, fondo gris neutro #BEBEBE) con 8 copias de 26 × 32 mm en 2 filas de 4 y marcas de corte, con la foto recortada; se ve en grande y se descarga (`carne_<pedido>_10x15.jpg`).
 
 ## Cosas a tener en cuenta
 - No crear productos con personajes protegidos (Disney, etc.): ya se rechazó un diseño de Mickey y Minnie; ofrecer la misma idea sin los personajes.

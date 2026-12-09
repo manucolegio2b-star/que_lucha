@@ -655,7 +655,7 @@ async function pngA200(cv){
   return new Blob([u.subarray(0,i),ch,u.subarray(i)],{type:"image/png"});
 }
 // Hoja de 10 × 15 cm (apaisada) a 200 ppp con 8 fotos de carné (2 filas de 4) y marcas de corte
-const HOJA_CARNE={ancho:150,alto:100,foto:[26,32],cols:4,filas:2,hueco:6,ppp:200};
+const HOJA_CARNE={ancho:150,alto:100,foto:[26,32],cols:4,filas:2,hueco:6,ppp:200,fondo:"#BEBEBE"};
 async function hojaCarne(p){
   const d=p.datos||{}, etq=d.etiquetas||[], fotos=p.fotos||[];
   let i=etq.findIndex(t=>/recortada/i.test(t)); if(i<0) i=0;
@@ -667,8 +667,9 @@ async function hojaCarne(p){
   const x0=(H.ancho-(H.cols*fw+(H.cols-1)*H.hueco))/2, y0=(H.alto-(H.filas*fh+(H.filas-1)*H.hueco))/2;
   const cv=document.createElement("canvas"); cv.width=W; cv.height=A;
   const g=cv.getContext("2d"); g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
-  g.fillStyle="#fff"; g.fillRect(0,0,W,A);
-  g.strokeStyle="#9AA4B2"; g.lineWidth=1;
+  // Fondo gris neutro: así se ve bien el borde blanco de cada foto al recortar
+  g.fillStyle=HOJA_CARNE.fondo; g.fillRect(0,0,W,A);
+  g.strokeStyle="#555"; g.lineWidth=1;
   for(let f=0;f<H.filas;f++) for(let c=0;c<H.cols;c++){
     const x=(x0+c*(fw+H.hueco))*mm, y=(y0+f*(fh+H.hueco))*mm, w=fw*mm, h=fh*mm;
     g.drawImage(bmp,x,y,w,h);
