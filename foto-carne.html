@@ -120,7 +120,9 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 /* Captura: cámara u oval guía */
 .captura{display:flex;flex-direction:column;gap:12px;align-items:center}
 .visor{position:relative;width:100%;max-width:360px;aspect-ratio:3/4;background:#1F2328;border-radius:18px;overflow:hidden}
-.visor video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.visor video{width:100%;height:100%;object-fit:cover}
+.visor video.espejo{transform:scaleX(-1)}
+.visor .quien{position:absolute;left:10px;top:10px;background:rgba(12,43,75,.72);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
 .visor canvas{width:100%;height:100%;object-fit:cover;display:block}
 .visor .oval{position:absolute;inset:0;pointer-events:none}
 .visor.vacio{background:linear-gradient(180deg,#E3F4F4,#F2FAFA);border:1.5px solid #CDE9E9;max-width:300px}
@@ -205,7 +207,8 @@ const l=deLista()||{};
 
 // ---------- Estado ----------
 const S={
-  paso:"inicio",        // inicio | foto | revisar | datos | enviado
+  paso:"inicio",
+  frontal:false,        // false = cámara trasera (por defecto)        // inicio | foto | revisar | datos | enviado
   camara:false,         // ¿cámara abierta?
   stream:null,
   resultado:null,       // {dura, avisos, canvas, ppp}
@@ -264,7 +267,7 @@ function retrato(o){
        '<path d="M108 150v-40" stroke="#4F7A33" stroke-width="3"/><ellipse cx="101" cy="106" rx="11" ry="5.5" fill="#6FA94A" transform="rotate(-20 101 106)"/><ellipse cx="115" cy="100" rx="10" ry="5" fill="#82BD58" transform="rotate(25 115 100)"/><ellipse cx="106" cy="94" rx="8" ry="4.5" fill="#6FA94A" transform="rotate(-60 106 94)"/></g>';
   }
   // Encuadre normal: la cabeza ocupa algo más de la mitad del alto, como en una foto de carné
-  const encuadre=o.cerca?"translate(260 345) scale(2.25) translate(-260 -185)":"translate(-60 40) scale(1.2308)";
+  const encuadre=o.cerca?"translate(260 345) scale(2.25) translate(-260 -185)":o.selfie?"translate(270 330) rotate(6) scale(1.75,1.62) translate(-262 -215)":"translate(-60 40) scale(1.2308)";
   s+='<g transform="'+encuadre+'"><g'+(o.giro?' transform="rotate('+o.giro+' 260 330)"':'')+'>';
   s+='<image href="'+(o.ropa==="blanca"?PERSONAJE_BLANCO:PERSONAJE)+'" x="0" y="0" width="520" height="533"/>';
   if(o.sombra) s+='<rect x="0" y="0" width="520" height="533" fill="url(#qlSombra)" mask="url(#qlSil)"/>';
@@ -280,6 +283,8 @@ function retrato(o){
      '<path d="M112 112h290q46 0 58 20H112z" fill="#C4513D" stroke="#3B1A12" stroke-width="4" stroke-linejoin="round"/>'+
      '<path d="M258 4v106M190 20q-14 40-12 92M326 20q14 40 12 92" stroke="#C4513D" stroke-width="4" fill="none"/><circle cx="258" cy="6" r="10" fill="#C4513D" stroke="#3B1A12" stroke-width="3"/>';
   s+='</g></g>';
+  if(o.trasera) s+='<g transform="translate(80 30)"><rect width="360" height="62" rx="31" fill="#0B7C82" opacity=".92"/><text x="180" y="42" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="28" font-weight="800" fill="#fff">📷 Cámara trasera</text></g>';
+  if(o.selfie) s+='<g transform="translate(150 30)"><rect width="220" height="62" rx="31" fill="#0C2B4B" opacity=".88"/><text x="110" y="42" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="30" font-weight="800" fill="#fff">🤳 Selfie</text></g>';
   s+='<g transform="scale('+K+')">';
   if(o.oscura) s+='<rect width="120" height="150" fill="#0C1A24" opacity=".2"/>';
   if(o.cerca) s+='<path d="M9 9h15M9 9v15M111 9H96M111 9v15" stroke="#E5484D" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
@@ -292,7 +297,7 @@ const FICHAS=[
   {t:"Ropa oscura o de color",d:"Nada de camisetas blancas o muy claras: se confunden con el fondo blanco de la foto. Mejor una prenda de color o oscura.",bien:{},mal:{ropa:"blanca"}},
   {t:"Gafas de vista sí, de sol no",d:"Si siempre llevas gafas graduadas, déjatelas puestas: cristales transparentes, sin reflejos y con los ojos bien visibles. Fuera gafas de sol, gorras y diademas.",bien:{},mal:{gafas:"sol",gorra:true}},
   {t:"Cabeza recta y de frente",d:"Mira directo a la cámara, sin inclinar ni girar la cabeza.",bien:{},mal:{giro:-13}},
-  {t:"Ni muy cerca ni muy lejos",d:"Que se vea la cabeza entera con un poco de hueco por arriba y hasta los hombros.",bien:{},mal:{cerca:true}},
+  {t:"Mejor que te la haga otra persona",d:"Con la cámara de atrás del móvil, que tiene más calidad, y a metro y medio más o menos. En un selfie la cámara queda tan cerca que deforma la cara.",bien:{trasera:true},mal:{selfie:true}},
   {t:"Boca cerrada",d:"Cara relajada. Como mucho una sonrisa muy suave con la boca cerrada: si se ven los dientes, la pueden rechazar.",bien:{},mal:{boca:"abierta"}}
 ];
 function fichas(){
@@ -358,13 +363,13 @@ function pintarFoto(){
     barra(1)+
     '<div class="head"><h1>Antes de la foto</h1><p class="sub">Echa un vistazo a estos consejos: así sale bien a la primera.</p></div>'+
     fichas()+
-    '<div class="head" style="padding-top:6px"><h2 style="font-size:22px">Hazte la foto</h2><p class="sub">Coloca la cara dentro del óvalo y mira a la cámara.</p></div>'+
+    '<div class="head" style="padding-top:6px"><h2 style="font-size:22px">Hazte la foto</h2><p class="sub">Lo ideal: que te la haga otra persona con la cámara de atrás, a metro y medio más o menos. La cara, dentro del óvalo. También puedes hacerla con la cámara del móvil y subirla.</p></div>'+
     '<div class="card">'+
       '<div class="captura">'+
-        '<div class="visor'+(S.camara?'':' vacio')+'" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
+        '<div class="visor'+(S.camara?'':' vacio')+'" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted'+(S.frontal?' class="espejo"':'')+'></video><span class="quien">'+(S.frontal?'Cámara delantera':'Cámara trasera')+'</span><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
           '<div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="#fff" fill-opacity=".55" stroke="#13A4AA" stroke-width="3" stroke-dasharray="8 7"/></svg></div><div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#0B7C82;font-size:13.5px;font-weight:600">'+CAM+'<span>Tu cara irá aquí</span></div>')+'</div>'+
         '<div class="acciones">'+(S.camara
-          ? '<button type="button" class="btn" id="capturar">Hacer la foto</button><button type="button" class="btn3" id="cerrarcam">Cancelar</button>'
+          ? '<button type="button" class="btn" id="capturar">Hacer la foto</button><button type="button" class="btn3" id="girar" title="Cambiar de cámara">🔄 '+(S.frontal?'Usar la de atrás':'Usar la de delante')+'</button><button type="button" class="btn3" id="cerrarcam">Cancelar</button>'
           : '<button type="button" class="btn" id="abrircam">'+CAM+' Usar la cámara</button><label class="btn2" style="cursor:pointer">Subir una foto<input type="file" accept="image/*" id="subir" class="hp" style="position:static;width:1px;height:1px;opacity:0"></label>')+
         '</div>'+
       '</div>'+
@@ -378,14 +383,17 @@ async function enlazarFoto(){
   const abrir=$("#abrircam"); if(abrir) abrir.onclick=abrirCamara;
   const cerrar=$("#cerrarcam"); if(cerrar) cerrar.onclick=cerrarCamara;
   const cap=$("#capturar"); if(cap) cap.onclick=capturar;
+  const gir=$("#girar"); if(gir) gir.onclick=()=>{ pararStream(); S.frontal=!S.frontal; abrirCamara(); };
   const sub=$("#subir"); if(sub) sub.onchange=async()=>{ const f=sub.files&&sub.files[0]; if(f) await procesar(f); };
   if(S.camara&&S.stream){ const v=$("#video"); if(v) v.srcObject=S.stream; }
 }
 async function abrirCamara(){
   S.aviso="";
   try{
-    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:1280}},audio:false});
+    // Por defecto la cámara trasera (más calidad, y mejor si la hace otra persona); si no hay, el navegador usa la que tenga
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.frontal?"user":"environment"},width:{ideal:1920},height:{ideal:1920}},audio:false});
     S.camara=true; pintarFoto();
+    const c=$(".captura"); if(c) c.scrollIntoView({block:"center"});
   }catch(e){ S.aviso="No hemos podido abrir la cámara. Revisa los permisos del navegador o sube una foto desde la galería."; pintarFoto(); }
 }
 function pararStream(){ if(S.stream){ S.stream.getTracks().forEach(t=>t.stop()); S.stream=null; } }
