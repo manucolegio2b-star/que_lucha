@@ -623,6 +623,8 @@ function zoom(src){ const z=document.createElement("div"); z.className="zoom"; z
 const WC=32, HC=45;
 let generado=null; // {num, canvas}
 function cargarImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error("No se pudo cargar "+src)); i.src=src; }); }
+// Datos para identificar y contactar al cliente que se imprimen en el borde (calendarios y hoja de fotos de carné)
+function textoContacto(p){ const dd=p.datos||{}; return ["Pedido "+p.numero,dd.nombre,dd.movil?"456"+dd.movil:""].filter(Boolean).join("  ·  "); }
 async function componerFinal(p){
   const d=p.datos.disposicion, pl=PLANTILLAS[d.diseno];
   const [bi,mi]=await Promise.all([urlPlantilla(pl.base).then(cargarImg),pl.marco?urlPlantilla(pl.marco).then(cargarImg):null]);
@@ -638,7 +640,7 @@ async function componerFinal(p){
   }
   if(mi) g.drawImage(mi,0,0,W,H);
   // Datos de contacto en el lateral derecho, en vertical y en letra pequeña
-  const dd=p.datos, txt=["Pedido "+p.numero,dd.nombre,dd.movil?"456"+dd.movil:""].filter(Boolean).join("  ·  ");
+  const txt=textoContacto(p);
   g.save(); g.translate(W-0.6*k,(z.y+z.h/2)*k); g.rotate(Math.PI/2);
   g.font=Math.round(8*200/72)+"px system-ui,Arial,sans-serif"; g.fillStyle="#333"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(txt,0,0); g.restore();
   return cv;
@@ -677,8 +679,10 @@ async function hojaCarne(p){
     g.stroke();
   }
   if(bmp.close) bmp.close();
-  g.fillStyle="#9AA4B2"; g.font=Math.round(2.6*mm)+"px system-ui,sans-serif"; g.textAlign="center";
-  g.fillText("Pedido "+p.numero+" · "+(d.nombre||"")+" · foto de carné 26 × 32 mm",W/2,A-4*mm);
+  // Datos de contacto en el lateral derecho, en vertical y en letra pequeña (igual que en los calendarios)
+  g.save(); g.translate(W-6*mm,A/2); g.rotate(Math.PI/2);
+  g.font=Math.round(8*H.ppp/72)+"px system-ui,Arial,sans-serif"; g.fillStyle="#333"; g.textAlign="center"; g.textBaseline="middle";
+  g.fillText(textoContacto(p),0,0); g.restore();
   return cv;
 }
 // JPG con la resolución anotada a 200 ppp (Photoshop lo abre a 32 × 45 cm)
