@@ -26,20 +26,67 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .pill i{width:7px;height:7px;border-radius:50%;background:#13A4AA;display:block}
 .card{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(17,24,39,.07)}
 
-/* Tira de pasos (estilo "tres pasos") y tarjetas de precio */
-.pasos3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.paso3{display:flex;flex-direction:column;gap:8px;background:#FAFBFC;border:1px solid #EEF1F4;border-radius:14px;padding:14px}
-.paso3 .ico{width:36px;height:36px;border-radius:10px;background:#E6F6F6;color:#0B7C82;display:flex;align-items:center;justify-content:center}
-.paso3 b{font-size:14.5px;color:#0C2B4B}
-.paso3 span{font-size:12.5px;color:#5B6472;line-height:1.4}
-.precios2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.preciotarj{border:1.5px solid #E5E8ED;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
-.preciotarj.dest{border-color:#13A4AA;background:#F2FBFB}
-.preciotarj small{font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#5B6472}
-.preciotarj.dest small{color:#0B7C82}
-.preciotarj b{font-size:15px;color:#0C2B4B}
-.preciotarj .num{font-size:20px;font-weight:900;color:#0B7C82;margin-top:2px}
-@media(max-width:480px){ .pasos3{grid-template-columns:1fr} }
+/* ---------- Portada del producto ---------- */
+.hero{display:grid;grid-template-columns:1fr;gap:22px;align-items:center;padding:6px 0 8px}
+.hero h1.grande{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:900;font-size:clamp(34px,7.4vw,54px);line-height:1.02;letter-spacing:-1.5px;color:#0C2B4B;margin:4px 0 0}
+.hero h1.grande em{display:block;font-style:normal;color:#0B8A90}
+.hero .lead{font-size:16.5px;line-height:1.55;color:#4B5563;margin:0;max-width:520px}
+.hero .texto{display:flex;flex-direction:column;gap:16px}
+.desde{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #E3E8EC;border-radius:16px;padding:12px 16px;max-width:430px;box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.desde .ic{width:42px;height:42px;border-radius:12px;background:#E6F6F6;color:#0B7C82;display:flex;align-items:center;justify-content:center;flex:none}
+.desde b{display:block;font-size:14.5px;color:#0C2B4B}
+.desde small{display:block;font-size:12.5px;color:#6B7280;margin-top:1px}
+.desde .num{margin-left:auto;padding-left:14px;border-left:1px solid #E3E8EC;font-size:24px;font-weight:900;color:#0C2B4B;white-space:nowrap}
+.desde .num span{display:block;font-size:11px;font-weight:600;color:#6B7280;text-align:right}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.ctas .btn{flex:none;padding:0 22px;box-shadow:0 8px 18px rgba(19,164,170,.28)}
+.ctas .btn2{flex:none;padding:0 20px;height:52px;border-color:#D7DEE3;color:#0C2B4B}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#5B6472}
+.ticks span{display:inline-flex;align-items:center;gap:5px}
+.ticks svg{color:#13A4AA}
+.ilus{position:relative;max-width:440px;width:100%;margin:0 auto}
+.ilus svg{width:100%;height:auto;display:block}
+.seccion{display:flex;flex-direction:column;gap:14px;padding-top:18px}
+.eti{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0B8A90}
+.seccion h2.tit{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:900;font-size:clamp(24px,4.6vw,32px);letter-spacing:-.6px;line-height:1.1;color:#0C2B4B}
+.ruta{display:grid;grid-template-columns:1fr;gap:12px;counter-reset:r}
+.ruta>div{position:relative;background:#fff;border-radius:18px;padding:18px 18px 18px 74px;box-shadow:0 2px 10px rgba(17,24,39,.06);min-height:92px}
+.ruta>div:before{counter-increment:r;content:counter(r);position:absolute;left:18px;top:18px;width:40px;height:40px;border-radius:50%;background:#0C2B4B;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ruta>div:nth-child(2):before{background:#0B8A90}
+.ruta>div:nth-child(3):before{background:#13A4AA}
+.ruta b{display:block;font-size:16px;color:#0C2B4B;margin-bottom:4px}
+.ruta span{font-size:14px;color:#5B6472;line-height:1.45}
+.planes{display:grid;grid-template-columns:1fr;gap:12px}
+.plan{position:relative;background:#fff;border:1.5px solid #E3E8EC;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.plan.dest{border:2px solid #13A4AA;background:linear-gradient(180deg,#F1FAFA,#fff 60%)}
+.plan .sello{position:absolute;top:-11px;right:18px;background:#0C2B4B;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.plan h3{margin:0;font-size:18px;color:#0C2B4B}
+.plan .p{font-size:34px;font-weight:900;color:#0C2B4B;letter-spacing:-1px}
+.plan .p small{font-size:13px;font-weight:600;color:#6B7280;letter-spacing:0;margin-left:4px}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px;color:#374151}
+.plan li{display:flex;gap:8px;align-items:flex-start}
+.plan li svg{flex:none;margin-top:2px;color:#13A4AA}
+.plan .btn,.plan .btn2{flex:none;margin-top:auto}
+.consejos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.consejo{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.consejo .e{font-size:22px;line-height:1}
+.consejo b{font-size:14.5px;color:#0C2B4B}
+.consejo span{font-size:13px;color:#5B6472;line-height:1.4}
+/* Barra de progreso del pedido */
+.progreso{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#9AA4B2}
+.progreso div{display:flex;align-items:center;gap:6px}
+.progreso i{width:24px;height:24px;border-radius:50%;background:#E5E8ED;color:#6B7280;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.progreso .act{color:#0C2B4B}.progreso .act i{background:#13A4AA;color:#fff}
+.progreso .hecho i{background:#DCF5E6;color:#1B7F4B}
+.progreso hr{flex:1;max-width:40px;border:0;border-top:2px solid #E5E8ED;margin:0}
+@media(max-width:520px){ .ctas .btn,.ctas .btn2{flex:1 1 100%} }
+@media(min-width:820px){
+  .hero{grid-template-columns:1.1fr .9fr;gap:30px;padding:20px 0}
+  .ruta{grid-template-columns:repeat(3,1fr)}
+  .ruta>div{padding:70px 20px 20px;min-height:0}
+  .planes{grid-template-columns:1fr 1fr}
+  .consejos{grid-template-columns:repeat(4,1fr)}
+}
 .guia{display:flex;gap:10px;align-items:flex-start;background:#E6F6F6;border:1.5px solid #13A4AA;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#0B5F63}
 .guia b{color:#0B5F63}
 .pasos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;font-size:14.5px;color:#374151}
@@ -52,6 +99,7 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .visor video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .visor canvas{width:100%;height:100%;object-fit:cover;display:block}
 .visor .oval{position:absolute;inset:0;pointer-events:none}
+.visor.vacio{background:linear-gradient(180deg,#E3F4F4,#F2FAFA);border:1.5px solid #CDE9E9;max-width:300px}
 .visor .oval svg{width:100%;height:100%}
 .acciones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:360px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;background:#13A4AA;color:#fff;font-size:16px;font-weight:700;border:0;flex:1;cursor:pointer;text-decoration:none}
@@ -133,7 +181,7 @@ const l=deLista()||{};
 
 // ---------- Estado ----------
 const S={
-  paso:"foto",          // foto | revisar | datos | enviado
+  paso:"inicio",        // inicio | foto | revisar | datos | enviado
   camara:false,         // ¿cámara abierta?
   stream:null,
   resultado:null,       // {dura, avisos, canvas, ppp}
@@ -145,31 +193,99 @@ function precio(){ return FC.PRECIOS[S.modo]; }
 function precioTxt(n){ return (Math.round(n*100)%100? n.toFixed(2).replace(".",","): String(Math.round(n)))+" €"; }
 
 // ---------- Paso 1: hacer o elegir la foto ----------
-function pintarFoto(){
+const TICK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const FLECHA='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICO_CARNE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.7 1.8-2.5 3.2-2.5s2.6.8 3.2 2.5M15 10h3M15 13.5h3"/></svg>';
+// Ilustración propia: tira de copias detrás, foto de carné delante con guías de encuadre y dos etiquetas
+const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con fondo blanco y tira de copias">'+
+  '<defs><filter id="sh" x="-40%" y="-60%" width="180%" height="240%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0C2B4B" flood-opacity=".14"/></filter>'+
+  '<linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9F1F1"/><stop offset="1" stop-color="#EEF8F8"/></linearGradient>'+
+  '<g id="mini"><rect width="56" height="44" rx="5" fill="#EEF4F6"/><circle cx="28" cy="17" r="8" fill="#C9DDE0"/><path d="M28 8c-6 0-9 3-9 8 2-2 5-3 9-3s7 1 9 3c0-5-3-8-9-8z" fill="#0C2B4B" opacity=".6"/><path d="M13 44c1-8 7-12 15-12s14 4 15 12z" fill="#0B8A90" opacity=".8"/></g></defs>'+
+  '<path d="M222 22c92-6 186 52 196 146 10 98-62 196-170 208C132 388 30 330 22 226 14 120 120 28 222 22z" fill="url(#fondo)"/>'+
+  '<circle cx="62" cy="70" r="7" fill="#F2C94C" opacity=".8"/><circle cx="398" cy="320" r="6" fill="#13A4AA" opacity=".5"/>'+
+  // tira de copias
+  '<g transform="translate(30 128) rotate(-9)" filter="url(#sh)"><rect width="150" height="214" rx="10" fill="#fff"/>'+
+  [0,1,2,3].map(f=>[0,1].map(c=>'<use href="#mini" x="'+(14+c*66)+'" y="'+(12+f*48)+'"/>').join("")).join("")+'</g>'+
+  // foto principal
+  '<g transform="translate(176 52) rotate(4)" filter="url(#sh)"><rect width="200" height="252" rx="16" fill="#fff"/>'+
+  '<rect x="16" y="16" width="168" height="206" rx="8" fill="#F7FAFB"/>'+
+  '<circle cx="100" cy="98" r="40" fill="#C9DDE0"/><path d="M98 52c-26 0-40 16-40 38 6-10 20-16 40-16s34 6 40 16c0-22-14-38-40-38z" fill="#0C2B4B" opacity=".75"/>'+
+  '<path d="M36 222c4-40 30-62 64-62s60 22 64 62z" fill="#0B8A90"/><path d="M84 160l16 26 16-26z" fill="#fff"/><circle cx="86" cy="102" r="3.2" fill="#0C2B4B" opacity=".55"/><circle cx="114" cy="102" r="3.2" fill="#0C2B4B" opacity=".55"/><path d="M90 119q10 5 20 0" fill="none" stroke="#0C2B4B" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>'+
+  '<g fill="none" stroke="#13A4AA" stroke-width="4" stroke-linecap="round"><path d="M28 48V30h18M172 48V30h-18M28 190v18h18M172 190v18h-18"/></g>'+
+  '<text x="100" y="242" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" fill="#9AA4B2" letter-spacing="1">32 × 26 mm</text></g>'+
+  // etiquetas
+  '<g transform="translate(250 312)" filter="url(#sh)"><rect width="168" height="44" rx="22" fill="#fff"/><circle cx="24" cy="22" r="11" fill="#DCF5E6"/><path d="M19 22.5l3.5 3.5 6-7" fill="none" stroke="#1B7F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="44" y="27" font-family="Segoe UI,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#0C2B4B">Revisada a mano</text></g>'+
+  '<g transform="translate(14 40)" filter="url(#sh)"><rect width="206" height="44" rx="22" fill="#fff"/><circle cx="24" cy="22" r="11" fill="#E6F6F6"/><circle cx="24" cy="22" r="5" fill="#fff" stroke="#13A4AA" stroke-width="2"/><text x="44" y="27" font-family="Segoe UI,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#0C2B4B">Fondo blanco automático</text></g>'+
+  '</svg>';
+
+function barra(n){
+  const pasos=["Foto","Revisión","Tus datos"];
+  return '<div class="progreso" aria-label="Paso '+n+' de 3">'+pasos.map((p,i)=>(i?'<hr>':'')+'<div class="'+(i+1<n?"hecho":i+1===n?"act":"")+'"><i>'+(i+1<n?"✓":(i+1))+'</i>'+p+'</div>').join("")+'</div>';
+}
+
+// ---------- Portada del producto ----------
+function pintarInicio(){
+  S.paso="inicio";
+  const pr=FC.PRECIOS;
   app.innerHTML=cab+
-    '<div class="head"><span class="pill"><i></i>Foto de carné en tienda</span><h1>Foto de carné</h1><p class="sub">Para DNI, pasaporte, carné de conducir y trámites parecidos. Te haces la foto tú mismo, la revisamos a mano y la recoges en la tienda.</p></div>'+
+    '<section class="hero">'+
+      '<div class="texto">'+
+        '<span class="pill"><i></i>Foto de carné · recogida en tienda</span>'+
+        '<h1 class="grande">Tu foto de carné,<em>lista para recoger.</em></h1>'+
+        '<p class="lead">Hazte la foto con el móvil en un momento. Nosotros la revisamos a mano, la dejamos con fondo blanco y al tamaño justo, y pasas a por ella cuando te avisemos.</p>'+
+        '<div class="desde"><div class="ic">'+ICO_CARNE+'</div><div><b>DNI, pasaporte, carné de conducir…</b><small>Pagas al recogerla en la tienda</small></div><div class="num">'+precioTxt(pr.digital)+'<span>desde</span></div></div>'+
+        '<div class="ctas"><button type="button" class="btn" id="empezar">Empezar con mi foto '+FLECHA+'</button><a class="btn2" href="#como">Cómo funciona</a></div>'+
+        '<div class="ticks"><span>'+TICK+'Sin registrarte</span><span>'+TICK+'Comprobación al momento</span><span>'+TICK+'Te la repetimos si no vale</span></div>'+
+      '</div>'+
+      '<div class="ilus">'+ILUS+'</div>'+
+    '</section>'+
+    '<section class="seccion" id="como"><span class="eti">Cómo funciona</span><h2 class="tit">De tu móvil a tu cartera.</h2>'+
+      '<div class="ruta">'+
+        '<div><b>Te haces la foto</b><span>Con la cámara del móvil o subiendo una que ya tengas. La web te dice al momento si la luz, la postura y la nitidez están bien.</span></div>'+
+        '<div><b>La preparamos</b><span>Revisamos cada foto en persona, la recortamos a 32 × 26 mm y la dejamos con el fondo blanco.</span></div>'+
+        '<div><b>Pasas a recogerla</b><span>Te avisamos al móvil cuando esté lista. La pagas en la tienda al recogerla.</span></div>'+
+      '</div></section>'+
+    '<section class="seccion"><span class="eti">Precios</span><h2 class="tit">Elige cómo la quieres.</h2>'+
+      '<div class="planes">'+
+        '<div class="plan"><h3>Solo digital</h3><div class="p">'+precioTxt(pr.digital)+'</div>'+
+          '<ul><li>'+TICK+'Archivo JPG listo para imprimir</li><li>'+TICK+'Fondo blanco y tamaño oficial</li><li>'+TICK+'Revisada antes de entregarla</li></ul>'+
+          '<button type="button" class="btn2" data-plan="digital">Elegir digital</button></div>'+
+        '<div class="plan dest"><span class="sello">La más pedida</span><h3>Digital + 8 copias</h3><div class="p">'+precioTxt(pr.impresas)+'</div>'+
+          '<ul><li>'+TICK+'Todo lo de la opción digital</li><li>'+TICK+'8 fotos impresas en papel fotográfico</li><li>'+TICK+'Listas para entregar en el trámite</li></ul>'+
+          '<button type="button" class="btn" data-plan="impresas">Elegir con copias</button></div>'+
+      '</div></section>'+
+    '<section class="seccion"><span class="eti">Consejos</span><h2 class="tit">Para que salga a la primera.</h2>'+
+      '<div class="consejos">'+
+        '<div class="consejo"><span class="e">☀️</span><b>Luz de frente</b><span>Mejor junto a una ventana, sin sombras en la cara.</span></div>'+
+        '<div class="consejo"><span class="e">🧱</span><b>Pared lisa</b><span>Un fondo claro y sin dibujos facilita el fondo blanco.</span></div>'+
+        '<div class="consejo"><span class="e">👓</span><b>Sin gafas ni gorra</b><span>La cara y las orejas bien despejadas.</span></div>'+
+        '<div class="consejo"><span class="e">😐</span><b>Gesto neutro</b><span>Boca cerrada y mirando de frente a la cámara.</span></div>'+
+      '</div></section>'+
+    '<div class="nota" style="padding-top:8px">No es un servicio oficial: el organismo donde la presentes decide si la acepta. Si te la rechazan por la foto, te la repetimos.</div>';
+  const ir=()=>{ S.paso="foto"; S.aviso=""; pintarFoto(); window.scrollTo(0,0); };
+  $("#empezar").onclick=ir;
+  app.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{ S.modo=b.dataset.plan; ir(); });
+  const como=app.querySelector('a[href="#como"]'); if(como) como.onclick=e=>{ e.preventDefault(); $("#como").scrollIntoView({behavior:"smooth"}); };
+}
+
+// ---------- Paso 1: hacer o elegir la foto ----------
+function pintarFoto(){
+  app.innerHTML='<div class="top">'+LOGO+'<button type="button" class="back" id="volver">'+ICO_BACK+'Volver</button></div>'+
+    barra(1)+
+    '<div class="head"><h1>Hazte la foto</h1><p class="sub">Coloca la cara dentro del óvalo, mira a la cámara y no sonrías con la boca abierta.</p></div>'+
     '<div class="card">'+
-      '<div class="pasos3">'+
-        '<div class="paso3"><div class="ico">'+CAM+'</div><b>1. Hazte la foto</b><span>Con el móvil o la cámara, siguiendo la guía de la pantalla.</span></div>'+
-        '<div class="paso3"><div class="ico">'+ICO_REVISA+'</div><b>2. La revisamos</b><span>Comprobamos que vale y la preparamos lista para imprimir.</span></div>'+
-        '<div class="paso3"><div class="ico">'+ICO_TIENDA+'</div><b>3. La recoges</b><span>Pagas y la recoges en la tienda, como el resto de productos.</span></div>'+
-      '</div>'+
-      '<div class="precios2">'+
-        '<div class="preciotarj"><small>Solo digital</small><b>Archivo listo para imprimir</b><span class="num">'+precioTxt(FC.PRECIOS.digital)+'</span></div>'+
-        '<div class="preciotarj dest"><small>Más completo</small><b>Digital + 8 copias impresas</b><span class="num">'+precioTxt(FC.PRECIOS.impresas)+'</span></div>'+
-      '</div>'+
-      '<div class="guia"><span>📸</span><div><b>Antes de empezar:</b> busca luz natural de frente (junto a una ventana), un fondo liso y claro (una pared blanca va bien), y quítate las gafas y los sombreros.</div></div>'+
+      '<div class="guia"><span>📸</span><div><b>Antes de empezar:</b> luz de frente (junto a una ventana), una pared lisa y clara detrás, y sin gafas ni gorra.</div></div>'+
       '<div class="captura">'+
-        '<div class="visor" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
-          '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9AA4B2">'+CAM+'</div>')+'</div>'+
+        '<div class="visor'+(S.camara?'':' vacio')+'" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
+          '<div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="#fff" fill-opacity=".55" stroke="#13A4AA" stroke-width="3" stroke-dasharray="8 7"/></svg></div><div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#0B7C82;font-size:13.5px;font-weight:600">'+CAM+'<span>Tu cara irá aquí</span></div>')+'</div>'+
         '<div class="acciones">'+(S.camara
           ? '<button type="button" class="btn" id="capturar">Hacer la foto</button><button type="button" class="btn3" id="cerrarcam">Cancelar</button>'
           : '<button type="button" class="btn" id="abrircam">'+CAM+' Usar la cámara</button><label class="btn2" style="cursor:pointer">Subir una foto<input type="file" accept="image/*" id="subir" class="hp" style="position:static;width:1px;height:1px;opacity:0"></label>')+
         '</div>'+
       '</div>'+
       (S.aviso?'<div class="bad">'+esc(S.aviso)+'</div>':'')+
-    '</div>'+
-    '<div class="nota">Esto no sustituye ninguna comprobación oficial: el organismo donde la presentes decide si la acepta. Si no vale, te la repetimos.</div>';
+    '</div>';
+  const v=$("#volver"); if(v) v.onclick=()=>{ pararStream(); S.camara=false; S.aviso=""; pintarInicio(); window.scrollTo(0,0); };
   enlazarFoto();
 }
 async function enlazarFoto(){
@@ -220,7 +336,7 @@ function pintarRevisar(){
     return '<div class="chk '+cls+'"><i>'+ico+'</i><span>'+txt+'</span></div>';
   }).join("");
   app.innerHTML=cab+
-    '<div class="head"><h1>Revisa tu foto</h1><p class="sub">Así quedaría recortada al tamaño de carné (32 × 26 mm), con el fondo en blanco.</p></div>'+
+    barra(2)+'<div class="head"><h1>Revisa tu foto</h1><p class="sub">Así quedaría recortada al tamaño de carné (32 × 26 mm), con el fondo en blanco.</p></div>'+
     '<div class="card"><div class="previsualiza">'+
       '<div class="foto"><img id="prev" alt="Tu foto recortada"><span>Vista previa</span></div>'+
       '<div class="comprobacion">'+chips+'</div>'+
@@ -245,7 +361,7 @@ function pintarDatos(){
     {k:"impresas",n:"Archivo digital + 8 copias impresas",d:"Las recoges en la tienda, listas para el trámite."}
   ];
   app.innerHTML=cab+
-    '<div class="head"><h1>Tus datos</h1><p class="sub">El pago y la entrega son en la tienda, como el resto de nuestros productos.</p></div>'+
+    barra(3)+'<div class="head"><h1>Tus datos</h1><p class="sub">El pago y la entrega son en la tienda, como el resto de nuestros productos.</p></div>'+
     '<div class="card"><h2>Elige qué quieres</h2><div class="modos">'+modos.map(m=>'<button type="button" class="mod" data-mod="'+m.k+'" aria-pressed="'+(S.modo===m.k)+'"><div><b>'+esc(m.n)+'</b><span>'+esc(m.d)+'</span></div><span class="p">'+precioTxt(FC.PRECIOS[m.k])+'</span></button>').join("")+'</div></div>'+
     '<div class="card">'+
       campoDato("nombre","Nombre","(sin apellidos)","text",'autocomplete="given-name" maxlength="40"')+
@@ -333,7 +449,7 @@ function pintarGracias(){
     '<a class="btn" style="display:inline-flex;margin-top:18px;max-width:280px" href="productos.html">Ver más productos</a></div>';
 }
 
-pintarFoto();
+pintarInicio();
 })();
 </script>
 </body>
