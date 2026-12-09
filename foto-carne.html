@@ -22,7 +22,24 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .head{display:flex;flex-direction:column;gap:6px}
 .precio{font-size:17px;font-weight:800;color:#0B7C82}
 .precio .iva{font-weight:500;color:#5B6472;font-size:12.5px;margin-left:4px}
+.pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;background:#E6F6F6;color:#0B7C82;font-size:12.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.pill i{width:7px;height:7px;border-radius:50%;background:#13A4AA;display:block}
 .card{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(17,24,39,.07)}
+
+/* Tira de pasos (estilo "tres pasos") y tarjetas de precio */
+.pasos3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.paso3{display:flex;flex-direction:column;gap:8px;background:#FAFBFC;border:1px solid #EEF1F4;border-radius:14px;padding:14px}
+.paso3 .ico{width:36px;height:36px;border-radius:10px;background:#E6F6F6;color:#0B7C82;display:flex;align-items:center;justify-content:center}
+.paso3 b{font-size:14.5px;color:#0C2B4B}
+.paso3 span{font-size:12.5px;color:#5B6472;line-height:1.4}
+.precios2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preciotarj{border:1.5px solid #E5E8ED;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.preciotarj.dest{border-color:#13A4AA;background:#F2FBFB}
+.preciotarj small{font-size:11px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#5B6472}
+.preciotarj.dest small{color:#0B7C82}
+.preciotarj b{font-size:15px;color:#0C2B4B}
+.preciotarj .num{font-size:20px;font-weight:900;color:#0B7C82;margin-top:2px}
+@media(max-width:480px){ .pasos3{grid-template-columns:1fr} }
 .guia{display:flex;gap:10px;align-items:flex-start;background:#E6F6F6;border:1.5px solid #13A4AA;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#0B5F63}
 .guia b{color:#0B5F63}
 .pasos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;font-size:14.5px;color:#374151}
@@ -104,6 +121,8 @@ const $=s=>document.querySelector(s), app=document.getElementById("app");
 const ICO_BACK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const CHECK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1B7F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const CAM='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const ICO_REVISA='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9.5l2 2 4-4.2"/></svg>';
+const ICO_TIENDA='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5l1.6-5.2A1.6 1.6 0 0 1 6.14 3h11.7a1.6 1.6 0 0 1 1.55 1.3L21 9.5"/><path d="M9 20v-5.5a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 14.5V20"/></svg>';
 const LOGO='<a class="brand" href="./" aria-label="Ir al inicio"><img src="logo/hexagono.png" alt="" style="height:38px;width:auto"><img src="logo/rotulo.png" alt="¡Qué lucha!!" style="height:32px;width:auto"></a>';
 const cab='<div class="top">'+LOGO+'<a class="back" href="productos.html">'+ICO_BACK+'Productos</a></div>';
 const NOMBRE_PROD="Foto de carné (DNI, pasaporte...)";
@@ -128,8 +147,17 @@ function precioTxt(n){ return (Math.round(n*100)%100? n.toFixed(2).replace(".","
 // ---------- Paso 1: hacer o elegir la foto ----------
 function pintarFoto(){
   app.innerHTML=cab+
-    '<div class="head"><h1>Foto de carné</h1><p class="sub">Para DNI, pasaporte, carné de conducir y trámites parecidos. La revisamos nosotros y te la entregamos en la tienda.</p></div>'+
+    '<div class="head"><span class="pill"><i></i>Foto de carné en tienda</span><h1>Foto de carné</h1><p class="sub">Para DNI, pasaporte, carné de conducir y trámites parecidos. Te haces la foto tú mismo, la revisamos a mano y la recoges en la tienda.</p></div>'+
     '<div class="card">'+
+      '<div class="pasos3">'+
+        '<div class="paso3"><div class="ico">'+CAM+'</div><b>1. Hazte la foto</b><span>Con el móvil o la cámara, siguiendo la guía de la pantalla.</span></div>'+
+        '<div class="paso3"><div class="ico">'+ICO_REVISA+'</div><b>2. La revisamos</b><span>Comprobamos que vale y la preparamos lista para imprimir.</span></div>'+
+        '<div class="paso3"><div class="ico">'+ICO_TIENDA+'</div><b>3. La recoges</b><span>Pagas y la recoges en la tienda, como el resto de productos.</span></div>'+
+      '</div>'+
+      '<div class="precios2">'+
+        '<div class="preciotarj"><small>Solo digital</small><b>Archivo listo para imprimir</b><span class="num">'+precioTxt(FC.PRECIOS.digital)+'</span></div>'+
+        '<div class="preciotarj dest"><small>Más completo</small><b>Digital + 8 copias impresas</b><span class="num">'+precioTxt(FC.PRECIOS.impresas)+'</span></div>'+
+      '</div>'+
       '<div class="guia"><span>📸</span><div><b>Antes de empezar:</b> busca luz natural de frente (junto a una ventana), un fondo liso y claro (una pared blanca va bien), y quítate las gafas y los sombreros.</div></div>'+
       '<div class="captura">'+
         '<div class="visor" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
