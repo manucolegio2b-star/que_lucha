@@ -88,6 +88,13 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
   .ficha{flex:0 0 80%;max-width:310px;scroll-snap-align:start}
 }
 @media(min-width:820px){ .fichas{grid-template-columns:repeat(3,1fr)} }
+@media(min-width:1000px){ .fichas{grid-template-columns:repeat(4,1fr)} }
+.ficha.listo{background:linear-gradient(150deg,#13A4AA,#0B6F74);justify-content:center;align-items:flex-start;padding:24px 20px;gap:10px}
+.ficha.listo:hover{transform:none}
+.ficha.listo .grande{font-size:34px;line-height:1}
+.ficha.listo b{color:#fff;font-size:20px}
+.ficha.listo span.t{color:#DDF5F4;padding:0;font-size:14px}
+.ficha.listo .btn{flex:none;height:46px;padding:0 18px;background:#fff;color:#0B7C82;margin-top:6px;box-shadow:0 6px 14px rgba(0,0,0,.15)}
 .desliza{font-size:12.5px;color:#6B7280;display:flex;align-items:center;gap:6px}
 @media(min-width:820px){ .desliza{display:none} }
 /* Barra de progreso del pedido */
@@ -239,7 +246,7 @@ const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con
 // retrato(o): o.fondo ("liso"|"cargado"), o.sombra, o.oscura, o.gafas, o.gorra, o.giro (grados), o.cerca, o.boca ("neutra"|"abierta"), o.lado
 // El personaje del logo (img/fotocarne/personaje.webp, 520×533, fondo transparente).
 // Sobre la imagen se dibujan los fallos de cada "así no". Coordenadas de los retoques = píxeles de esa imagen.
-const PERSONAJE="img/fotocarne/personaje.webp";
+const PERSONAJE="img/fotocarne/personaje.webp", PERSONAJE_BLANCO="img/fotocarne/personaje_blanco.webp";
 function retrato(o){
   o=o||{};
   const K=520/120; // las decoraciones de fondo están pensadas en 120×150
@@ -259,7 +266,7 @@ function retrato(o){
   // Encuadre normal: la cabeza ocupa algo más de la mitad del alto, como en una foto de carné
   const encuadre=o.cerca?"translate(260 345) scale(2.25) translate(-260 -185)":"translate(-60 40) scale(1.2308)";
   s+='<g transform="'+encuadre+'"><g'+(o.giro?' transform="rotate('+o.giro+' 260 330)"':'')+'>';
-  s+='<image href="'+PERSONAJE+'" x="0" y="0" width="520" height="533"/>';
+  s+='<image href="'+(o.ropa==="blanca"?PERSONAJE_BLANCO:PERSONAJE)+'" x="0" y="0" width="520" height="533"/>';
   if(o.sombra) s+='<rect x="0" y="0" width="520" height="533" fill="url(#qlSombra)" mask="url(#qlSil)"/>';
   if(o.boca==="abierta"){
     // tapar la sonrisa y dibujar una boca abierta enseñando los dientes
@@ -282,17 +289,20 @@ function retrato(o){
 const FICHAS=[
   {t:"Luz de frente",d:"Ponte mirando a una ventana. Sin sombras en media cara ni foto a oscuras.",bien:{},mal:{sombra:true,oscura:true}},
   {t:"Fondo liso y claro",d:"Una pared blanca o clara detrás. Nada de cuadros, plantas ni muebles.",bien:{},mal:{fondo:"cargado"}},
+  {t:"Ropa oscura o de color",d:"Nada de camisetas blancas o muy claras: se confunden con el fondo blanco de la foto. Mejor una prenda de color o oscura.",bien:{},mal:{ropa:"blanca"}},
   {t:"Gafas de vista sí, de sol no",d:"Si siempre llevas gafas graduadas, déjatelas puestas: cristales transparentes, sin reflejos y con los ojos bien visibles. Fuera gafas de sol, gorras y diademas.",bien:{},mal:{gafas:"sol",gorra:true}},
   {t:"Cabeza recta y de frente",d:"Mira directo a la cámara, sin inclinar ni girar la cabeza.",bien:{},mal:{giro:-13}},
   {t:"Ni muy cerca ni muy lejos",d:"Que se vea la cabeza entera con un poco de hueco por arriba y hasta los hombros.",bien:{},mal:{cerca:true}},
-  {t:"Boca cerrada",d:"Cara relajada. Como mucho una sonrisa muy suave con la boca cerrada: si se ven los dientes, la rechazan.",bien:{},mal:{boca:"abierta"}}
+  {t:"Boca cerrada",d:"Cara relajada. Como mucho una sonrisa muy suave con la boca cerrada: si se ven los dientes, la pueden rechazar.",bien:{},mal:{boca:"abierta"}}
 ];
 function fichas(){
   return '<div class="fichas">'+FICHAS.map((f,i)=>
     '<div class="ficha"><div class="par">'+
       '<figure class="bien">'+retrato(Object.assign({guias:true},f.bien))+'<figcaption><i>✓</i>Así sí</figcaption></figure>'+
       '<figure class="mal">'+retrato(f.mal)+'<figcaption><i>✕</i>Así no</figcaption></figure>'+
-    '</div><div class="n"><em>'+(i+1)+'</em><b>'+esc(f.t)+'</b></div><span class="t">'+esc(f.d)+'</span></div>').join("")+'</div>'+
+    '</div><div class="n"><em>'+(i+1)+'</em><b>'+esc(f.t)+'</b></div><span class="t">'+esc(f.d)+'</span></div>').join("")+
+    '<div class="ficha listo"><span class="grande">📸</span><b>¿Todo listo?</b><span class="t">Con estos '+FICHAS.length+' puntos es mucho más fácil que salga bien a la primera.</span><button type="button" class="btn" data-listo>Ir a la cámara '+FLECHA+'</button></div>'+
+    '</div>'+
     '<div class="desliza">Desliza para ver los '+FICHAS.length+' consejos →</div>';
 }
 
@@ -337,6 +347,7 @@ function pintarInicio(){
     '<div class="nota" style="padding-top:8px">No es un servicio oficial: el organismo donde la presentes decide si la acepta. Si te la rechazan por la foto, te la repetimos.</div>';
   const ir=()=>{ S.paso="foto"; S.aviso=""; pintarFoto(); window.scrollTo(0,0); };
   $("#empezar").onclick=ir;
+  app.querySelectorAll("[data-listo]").forEach(b=>b.onclick=ir);
   app.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{ S.modo=b.dataset.plan; ir(); });
   const como=app.querySelector('a[href="#como"]'); if(como) como.onclick=e=>{ e.preventDefault(); $("#como").scrollIntoView({behavior:"smooth"}); };
 }
@@ -359,6 +370,7 @@ function pintarFoto(){
       '</div>'+
       (S.aviso?'<div class="bad">'+esc(S.aviso)+'</div>':'')+
     '</div>';
+  app.querySelectorAll("[data-listo]").forEach(b=>b.onclick=()=>{ const c=$(".captura"); if(c) c.scrollIntoView({behavior:"smooth",block:"center"}); });
   const v=$("#volver"); if(v) v.onclick=()=>{ pararStream(); S.camara=false; S.aviso=""; pintarInicio(); window.scrollTo(0,0); };
   enlazarFoto();
 }
