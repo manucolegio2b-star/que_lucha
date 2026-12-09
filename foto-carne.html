@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foto de carné (DNI, pasaporte...) · ¡Qué lucha!!</title>
+<meta name="description" content="Foto de carné para DNI, pasaporte o carné de conducir: te la revisamos y te la entregamos en la tienda.">
+<meta name="theme-color" content="#F4F6F8">
+<link rel="icon" type="image/png" href="logo/icono.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F4F6F8;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+a,button,textarea,input{font-family:inherit}
+img{max-width:100%;display:block}
+#app{max-width:1040px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:16px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#0B7C82;font-weight:600;font-size:15px;text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
+h1{margin:0;font-size:clamp(24px,5vw,30px);line-height:1.15;letter-spacing:-.5px;color:#0C2B4B}
+h2{margin:0;font-size:18px;color:#0C2B4B}
+.sub{margin:0;font-size:15px;line-height:1.45;color:#5B6472}
+.head{display:flex;flex-direction:column;gap:6px}
+.precio{font-size:17px;font-weight:800;color:#0B7C82}
+.precio .iva{font-weight:500;color:#5B6472;font-size:12.5px;margin-left:4px}
+.card{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(17,24,39,.07)}
+.guia{display:flex;gap:10px;align-items:flex-start;background:#E6F6F6;border:1.5px solid #13A4AA;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#0B5F63}
+.guia b{color:#0B5F63}
+.pasos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;font-size:14.5px;color:#374151}
+.pasos li{display:flex;gap:8px}
+.pasos b{flex:none;width:20px;height:20px;border-radius:50%;background:#13A4AA;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+
+/* Captura: cámara u oval guía */
+.captura{display:flex;flex-direction:column;gap:12px;align-items:center}
+.visor{position:relative;width:100%;max-width:360px;aspect-ratio:3/4;background:#1F2328;border-radius:18px;overflow:hidden}
+.visor video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.visor canvas{width:100%;height:100%;object-fit:cover;display:block}
+.visor .oval{position:absolute;inset:0;pointer-events:none}
+.visor .oval svg{width:100%;height:100%}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:360px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;background:#13A4AA;color:#fff;font-size:16px;font-weight:700;border:0;flex:1;cursor:pointer;text-decoration:none}
+.btn[disabled]{background:#B8C0CC;cursor:not-allowed}
+.btn2{display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#fff;border:1.5px solid #13A4AA;color:#0B7C82;font-size:15px;font-weight:600;flex:1;cursor:pointer;text-decoration:none}
+.btn3{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:none;border:1.5px solid #D0D5DD;color:#374151;font-size:14px;font-weight:600;cursor:pointer}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* Resultado de la comprobación */
+.previsualiza{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.previsualiza .foto{width:150px;flex:none}
+.previsualiza .foto img{border-radius:10px;box-shadow:0 2px 10px rgba(17,24,39,.12);aspect-ratio:26/32;object-fit:cover;width:100%}
+.previsualiza .foto span{display:block;text-align:center;font-size:12.5px;color:#5B6472;margin-top:4px}
+.comprobacion{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4}
+.chk i{flex:none;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
+.chk.ok i{background:#DCF5E6;color:#1B7F4B}
+.chk.aviso i{background:#FFF1CC;color:#7A4B00}
+.chk.mal i{background:#FDE7E4;color:#8A2A20}
+.chk.aviso,.chk.mal{color:#3B4452}
+
+/* Opciones y datos */
+.modos{display:flex;flex-direction:column;gap:10px}
+.mod{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:14px;border:2px solid #E5E8ED;background:#fff;cursor:pointer;color:#111827;text-align:left}
+.mod[aria-pressed=true]{border-color:#13A4AA;background:#E6F6F6}
+.mod b{display:block;font-size:15.5px}
+.mod span{display:block;font-size:13px;color:#5B6472;margin-top:2px}
+.mod .p{flex:none;font-weight:800;color:#0B7C82;font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:700;font-size:15px;color:#0C2B4B}
+.field small{font-weight:500;color:#5B6472;font-size:13px;margin-left:4px}
+input[type=text],input[type=tel]{border:1.5px solid #B8C0CC;border-radius:12px;padding:0 14px;height:48px;font-size:16px;color:#111827;background:#fff;width:100%}
+input.err{border-color:#C0392B;background:#FFF5F4}
+.errmsg{color:#B42318;font-size:13.5px;margin-top:2px;min-height:0}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.consent input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#13A4AA}
+.bad{background:#FFF5F4;border:1.5px solid #E8B4AE;color:#8A2A20;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4}
+.nota{font-size:13px;color:#5B6472;line-height:1.4}
+
+/* Pantalla de envío y agradecimiento */
+.over{position:fixed;inset:0;background:rgba(244,246,248,.97);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.over .bar{width:100%;max-width:340px;height:10px;border-radius:5px;background:#E5E8ED;overflow:hidden}
+.over .bar i{display:block;height:100%;background:#13A4AA;transition:width .3s}
+.ok{width:72px;height:72px;border-radius:50%;background:#DCF5E6;display:flex;align-items:center;justify-content:center;margin:8px auto 4px}
+.center{max-width:480px;margin:40px auto;text-align:center}
+.codigo{display:inline-block;margin-top:6px;font-size:28px;font-weight:900;letter-spacing:4px;color:#0C2B4B;background:#fff;border-radius:14px;padding:8px 20px;box-shadow:0 6px 16px rgba(12,43,75,.12)}
+.resumen{text-align:left;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(17,24,39,.07);padding:12px 16px;margin-top:18px}
+.resumen div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #EEF2F3;font-size:14.5px}
+.resumen div:last-child{border:0}
+.resumen span:first-child{color:#5B6472}
+.resumen span:last-child{font-weight:700;text-align:right}
+@media(min-width:760px){ .previsualiza .foto{width:190px} }
+</style>
+</head>
+<body>
+<script src="menu.js"></script>
+<div id="app"><div class="sub" style="padding:40px 0;text-align:center">Cargando…</div></div>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script><!-- siempre los ajustes al día -->
+<script src="fotocarne.js?v=1"></script>
+<script src="calidad.js"></script>
+<script>
+(function(){
+"use strict";
+const C=window.CONFIG, FC=window.QLFotoCarne;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s), app=document.getElementById("app");
+const ICO_BACK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const CHECK='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1B7F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const CAM='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const LOGO='<a class="brand" href="./" aria-label="Ir al inicio"><img src="logo/hexagono.png" alt="" style="height:38px;width:auto"><img src="logo/rotulo.png" alt="¡Qué lucha!!" style="height:32px;width:auto"></a>';
+const cab='<div class="top">'+LOGO+'<a class="back" href="productos.html">'+ICO_BACK+'Productos</a></div>';
+const NOMBRE_PROD="Foto de carné (DNI, pasaporte...)";
+const CATEGORIA="Fotos de carné";
+
+function deLista(){ try{ return JSON.parse(localStorage.getItem("ql_lista")||"null"); }catch(e){ return null; } }
+const l=deLista()||{};
+
+// ---------- Estado ----------
+const S={
+  paso:"foto",          // foto | revisar | datos | enviado
+  camara:false,         // ¿cámara abierta?
+  stream:null,
+  resultado:null,       // {dura, avisos, canvas, ppp}
+  modo:"digital",       // digital | impresas
+  datos:{nombre:l.nombre||"", movil:l.movil||""}, E:{}, aviso:"", consent:false, enviado:null
+};
+
+function precio(){ return FC.PRECIOS[S.modo]; }
+function precioTxt(n){ return (Math.round(n*100)%100? n.toFixed(2).replace(".",","): String(Math.round(n)))+" €"; }
+
+// ---------- Paso 1: hacer o elegir la foto ----------
+function pintarFoto(){
+  app.innerHTML=cab+
+    '<div class="head"><h1>Foto de carné</h1><p class="sub">Para DNI, pasaporte, carné de conducir y trámites parecidos. La revisamos nosotros y te la entregamos en la tienda.</p></div>'+
+    '<div class="card">'+
+      '<div class="guia"><span>📸</span><div><b>Antes de empezar:</b> busca luz natural de frente (junto a una ventana), un fondo liso y claro (una pared blanca va bien), y quítate las gafas y los sombreros.</div></div>'+
+      '<div class="captura">'+
+        '<div class="visor" id="visor">'+(S.camara?'<video id="video" autoplay playsinline muted></video><div class="oval"><svg viewBox="0 0 300 400" preserveAspectRatio="none"><ellipse cx="150" cy="190" rx="92" ry="128" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" opacity=".85"/></svg></div>':
+          '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9AA4B2">'+CAM+'</div>')+'</div>'+
+        '<div class="acciones">'+(S.camara
+          ? '<button type="button" class="btn" id="capturar">Hacer la foto</button><button type="button" class="btn3" id="cerrarcam">Cancelar</button>'
+          : '<button type="button" class="btn" id="abrircam">'+CAM+' Usar la cámara</button><label class="btn2" style="cursor:pointer">Subir una foto<input type="file" accept="image/*" id="subir" class="hp" style="position:static;width:1px;height:1px;opacity:0"></label>')+
+        '</div>'+
+      '</div>'+
+      (S.aviso?'<div class="bad">'+esc(S.aviso)+'</div>':'')+
+    '</div>'+
+    '<div class="nota">Esto no sustituye ninguna comprobación oficial: el organismo donde la presentes decide si la acepta. Si no vale, te la repetimos.</div>';
+  enlazarFoto();
+}
+async function enlazarFoto(){
+  const abrir=$("#abrircam"); if(abrir) abrir.onclick=abrirCamara;
+  const cerrar=$("#cerrarcam"); if(cerrar) cerrar.onclick=cerrarCamara;
+  const cap=$("#capturar"); if(cap) cap.onclick=capturar;
+  const sub=$("#subir"); if(sub) sub.onchange=async()=>{ const f=sub.files&&sub.files[0]; if(f) await procesar(f); };
+  if(S.camara&&S.stream){ const v=$("#video"); if(v) v.srcObject=S.stream; }
+}
+async function abrirCamara(){
+  S.aviso="";
+  try{
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:1280}},audio:false});
+    S.camara=true; pintarFoto();
+  }catch(e){ S.aviso="No hemos podido abrir la cámara. Revisa los permisos del navegador o sube una foto desde la galería."; pintarFoto(); }
+}
+function pararStream(){ if(S.stream){ S.stream.getTracks().forEach(t=>t.stop()); S.stream=null; } }
+function cerrarCamara(){ pararStream(); S.camara=false; pintarFoto(); }
+async function capturar(){
+  const v=$("#video"); if(!v||!v.videoWidth) return;
+  const cv=document.createElement("canvas"); cv.width=v.videoWidth; cv.height=v.videoHeight;
+  cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+  pararStream(); S.camara=false;
+  await procesar(cv);
+}
+async function procesar(origen){
+  S.paso="revisar"; S.resultado=null; pintarCargando("Comprobando tu foto…");
+  try{
+    const r=await FC.analizar(origen);
+    S.resultado=r;
+    if(!r.disponible){ S.paso="foto"; S.aviso=r.dura[0]||"No se ha podido usar esta foto."; pintarFoto(); return; }
+  }catch(e){ console.error(e); S.paso="foto"; S.aviso="No se ha podido procesar la foto. Prueba otra vez."; pintarFoto(); return; }
+  pintarRevisar();
+}
+function pintarCargando(msg){
+  const ov=document.createElement("div"); ov.className="over"; ov.id="ov"; ov.innerHTML='<div style="font-size:18px;font-weight:800;color:#0C2B4B">'+esc(msg)+'</div><div class="bar"><i style="width:60%"></i></div>';
+  document.body.appendChild(ov);
+}
+function quitarCargando(){ const ov=$("#ov"); if(ov) ov.remove(); }
+
+// ---------- Paso 2: revisar el resultado ----------
+function pintarRevisar(){
+  quitarCargando();
+  const r=S.resultado, chips=(r.avisos||[]).map(a=>'<div class="chk aviso"><i>!</i><span>'+esc(a)+'</span></div>').join("")||'<div class="chk ok"><i>✓</i><span>Todo parece correcto.</span></div>';
+  app.innerHTML=cab+
+    '<div class="head"><h1>Revisa tu foto</h1><p class="sub">Así quedaría recortada al tamaño de carné (32 × 26 mm), con el fondo en blanco.</p></div>'+
+    '<div class="card"><div class="previsualiza">'+
+      '<div class="foto"><img id="prev" alt="Tu foto recortada"><span>Vista previa</span></div>'+
+      '<div class="comprobacion">'+chips+'</div>'+
+    '</div>'+(window.QLCalidad?QLCalidad.enlace():'')+'</div>'+
+    '<div class="acciones" style="max-width:none"><button type="button" class="btn2" id="repetir">Repetir la foto</button><button type="button" class="btn" id="seguir">Esta foto vale, seguir</button></div>';
+  const img=$("#prev"); if(img) img.src=r.canvas.toDataURL("image/jpeg",0.9);
+  $("#repetir").onclick=()=>{ S.paso="foto"; S.aviso=""; pintarFoto(); };
+  $("#seguir").onclick=()=>{
+    const fotos=[{nombre:"Foto de carné", ppp:r.ppp, src:r.canvas.toDataURL("image/jpeg",0.85)}];
+    if(window.QLCalidad) QLCalidad.antesDePedir(fotos,()=>{ S.paso="datos"; pintarDatos(); },FC.TRAMOS_PPP);
+    else { S.paso="datos"; pintarDatos(); }
+  };
+}
+
+// ---------- Paso 3: modalidad y datos ----------
+function campoDato(k,lab,extra,tipo,attrs){
+  return '<div class="field"><label for="d_'+k+'">'+lab+(extra?'<small>'+extra+'</small>':'')+'</label><input id="d_'+k+'" type="'+(tipo||"text")+'" '+(attrs||"")+' value="'+esc(S.datos[k])+'" class="'+(S.E[k]?"err":"")+'"><div class="errmsg">'+esc(S.E[k]||"")+'</div></div>';
+}
+function pintarDatos(){
+  const modos=[
+    {k:"digital",n:"Solo archivo digital",d:"Te lo enviamos listo para imprimir donde quieras."},
+    {k:"impresas",n:"Archivo digital + 8 copias impresas",d:"Las recoges en la tienda, listas para el trámite."}
+  ];
+  app.innerHTML=cab+
+    '<div class="head"><h1>Tus datos</h1><p class="sub">El pago y la entrega son en la tienda, como el resto de nuestros productos.</p></div>'+
+    '<div class="card"><h2>Elige qué quieres</h2><div class="modos">'+modos.map(m=>'<button type="button" class="mod" data-mod="'+m.k+'" aria-pressed="'+(S.modo===m.k)+'"><div><b>'+esc(m.n)+'</b><span>'+esc(m.d)+'</span></div><span class="p">'+precioTxt(FC.PRECIOS[m.k])+'</span></button>').join("")+'</div></div>'+
+    '<div class="card">'+
+      campoDato("nombre","Nombre","(sin apellidos)","text",'autocomplete="given-name" maxlength="40"')+
+      campoDato("movil","Teléfono móvil","(para avisarte cuando esté listo)","tel",'inputmode="tel" placeholder="6XX XXX XXX" autocomplete="tel" maxlength="20"')+
+      '<input class="hp" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+      (S.aviso?'<div class="bad">'+esc(S.aviso)+'</div>':'')+
+      '<label class="consent"><input type="checkbox" id="consent"'+(S.consent?" checked":"")+'><span>He revisado la foto y quiero hacer el pedido. Entiendo que esto no es un trámite oficial y que el organismo donde la presente decide si la acepta.</span></label>'+
+      '<button type="button" class="btn" id="enviar" style="width:100%"'+(S.consent?"":" disabled")+'>Confirmar pedido — '+precioTxt(precio())+'</button>'+
+    '</div>';
+  app.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{ S.modo=b.dataset.mod; pintarDatos(); });
+  const cs=$("#consent"); if(cs) cs.onchange=()=>{ S.consent=cs.checked; $("#enviar").disabled=!cs.checked; };
+  $("#enviar").onclick=enviar;
+}
+
+// ---------- Enviar ----------
+function codigoPedido(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; const r=new Uint8Array(4); crypto.getRandomValues(r); r.forEach(x=>s+=a[x%a.length]); return s; }
+async function http(url,opts){ const r=await fetch(url,opts); if(!r.ok){ let t=""; try{t=await r.text();}catch(e){} throw new Error("HTTP "+r.status+" "+t.slice(0,200)); } return r; }
+function validar(){
+  S.E={}; S.aviso="";
+  const d=S.datos; d.nombre=String(d.nombre||"").trim(); d.movil=String(d.movil||"").trim();
+  if(d.nombre.length<2) S.E.nombre="Escribe tu nombre.";
+  const tel=d.movil.replace(/[\s.\-()]/g,"").replace(/^(\+34|0034)/,"");
+  if(!/^[6-9]\d{8}$/.test(tel)) S.E.movil="Escribe un móvil de 9 cifras.";
+  if(Object.keys(S.E).length) S.aviso="Revisa los datos marcados en rojo.";
+  return !Object.keys(S.E).length;
+}
+function aBlob(cv,calidad){ return new Promise(ok=>cv.toBlob(b=>ok(b),"image/jpeg",calidad)); }
+// El original puede venir muy grande (cámara del móvil): se reduce igual que las fotos de los demás productos
+function reducirOriginal(cv){
+  const max=C.MAX_PX||3000, k=Math.min(1,max/Math.max(cv.width,cv.height));
+  if(k>=1) return aBlob(cv,C.CALIDAD||.85);
+  const r=document.createElement("canvas"); r.width=Math.round(cv.width*k); r.height=Math.round(cv.height*k);
+  r.getContext("2d").drawImage(cv,0,0,r.width,r.height);
+  return aBlob(r,C.CALIDAD||.85);
+}
+let envio=null;
+async function enviar(){
+  ["nombre","movil"].forEach(k=>{ const el=$("#d_"+k); if(el) S.datos[k]=el.value; });
+  if(!S.consent||($("#web")&&$("#web").value)) return;
+  if(!validar()){ pintarDatos(); return; }
+  if(!envio) envio={id:crypto.randomUUID(), codigo:codigoPedido(), subidas:{}};
+  const ov=document.createElement("div"); ov.className="over"; document.body.appendChild(ov);
+  const est=(msg,pct,err)=>{ ov.innerHTML='<div style="font-size:19px;font-weight:800;color:#0C2B4B">'+esc(msg)+'</div>'+(err?'<div class="bad">'+esc(err)+'</div><button class="btn" style="max-width:320px;margin-top:8px" id="reint">Reintentar</button><button class="btn3" style="margin-top:8px" id="cancel">Volver</button>':'<div class="bar"><i style="width:'+pct+'%"></i></div><div style="color:#5B6B7A;font-size:14px">No cierres esta pantalla.</div>');
+    if(err){ $("#reint").onclick=()=>{ ov.remove(); enviar(); }; $("#cancel").onclick=()=>ov.remove(); } };
+  try{
+    est("Enviando tu pedido…",15);
+    const r=S.resultado;
+    const rutaProcesada=envio.id+"/01_recortada.jpg", rutaOriginal=envio.id+"/02_original.jpg";
+    if(!envio.subidas[rutaProcesada]){
+      const blob=await aBlob(r.canvas,0.92);
+      await http(C.SUPABASE_URL+"/storage/v1/object/"+C.BUCKET+"/"+rutaProcesada,{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"image/jpeg","Cache-Control":"3600"},body:blob});
+      envio.subidas[rutaProcesada]=true;
+    }
+    est("Enviando tu pedido…",45);
+    if(!envio.subidas[rutaOriginal]&&r.original){
+      const blob=await reducirOriginal(r.original);
+      await http(C.SUPABASE_URL+"/storage/v1/object/"+C.BUCKET+"/"+rutaOriginal,{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"image/jpeg","Cache-Control":"3600"},body:blob});
+      envio.subidas[rutaOriginal]=true;
+    }
+    est("Guardando tu pedido…",70);
+    const d=S.datos;
+    const respuestas=[
+      {etiqueta:"Modalidad",tipo:"opcion",valor:S.modo==="impresas"?"Digital + 8 copias impresas":"Solo archivo digital"},
+      {etiqueta:"Comprobación automática",tipo:"texto",valor:(r.avisos&&r.avisos.length)?("Avisos: "+r.avisos.join(" · ")):"Todos los controles superados"},
+      {etiqueta:"Resolución",tipo:"texto",valor:r.ppp?(r.ppp+" ppp"):"No calculada"}
+    ];
+    const fotos=r.original?[rutaProcesada,rutaOriginal]:[rutaProcesada];
+    const etiquetas=r.original?["Foto recortada (lista para imprimir)","Foto original del cliente"]:["Foto de carné"];
+    const fila={id:envio.id,producto:"tienda",modelo:null,anio:null,fotos:fotos,
+      datos:{nombre:d.nombre,servicio:"",categoria:"",movil:d.movil,codigo:envio.codigo,n_fotos:fotos.length,etiquetas:etiquetas,
+        tienda:{producto:NOMBRE_PROD,precio:precio(),categoria:CATEGORIA,foto:"",respuestas}}};
+    for(let t=0;;t++){
+      try{ await http(C.SUPABASE_URL+"/rest/v1/pedidos",{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(fila)}); break; }
+      catch(er){ if(t<5&&/pedidos_codigo_unico/.test(String(er.message))){ envio.codigo=codigoPedido(); fila.datos.codigo=envio.codigo; continue; } throw er; }
+    }
+    S.enviado={nombre:d.nombre,codigo:envio.codigo,respuestas}; envio=null; ov.remove(); S.paso="enviado"; pintarGracias(); window.scrollTo(0,0);
+  }catch(e){ console.error(e); est("No se ha podido enviar",0,"Revisa tu conexión e inténtalo de nuevo. Tu pedido no se ha perdido: pulsa Reintentar."); }
+}
+function pintarGracias(){
+  const e=S.enviado;
+  app.innerHTML='<div class="top">'+LOGO+'</div><div class="center"><div class="ok">'+CHECK+'</div><h1>¡Gracias, '+esc(e.nombre)+'!</h1>'+
+    '<p class="sub" style="margin-top:8px">Hemos recibido tu foto. La revisaremos antes de imprimirla y te escribiremos cuando esté lista.</p>'+
+    '<p style="margin:16px 0 0;font-size:14px;color:#5B6472">Tu código de pedido</p><div class="codigo">'+esc(e.codigo)+'</div>'+
+    '<div class="resumen"><div><span>Producto</span><span>'+esc(NOMBRE_PROD)+'</span></div>'+e.respuestas.map(r=>'<div><span>'+esc(r.etiqueta)+'</span><span>'+(esc(r.valor)||"—")+'</span></div>').join("")+'<div><span>Precio</span><span>'+precioTxt(precio())+' (IVA incluido)</span></div></div>'+
+    '<a class="btn" style="display:inline-flex;margin-top:18px;max-width:280px" href="productos.html">Ver más productos</a></div>';
+}
+
+pintarFoto();
+})();
+</script>
+</body>
+</html>

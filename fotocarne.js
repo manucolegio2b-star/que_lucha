@@ -1,0 +1,183 @@
+// Foto de carné (DNI, pasaporte, carné de conducir...): comprobación automática y recorte.
+// Lo usa foto-carne.html. Carga MediaPipe (gratis, de internet) para:
+//  1) comprobar que la foto vale (una sola cara, derecha, de frente, con luz y nítida)
+//  2) recortarla al tamaño de carné (32×26 mm) con fondo blanco automático
+// Si no hay internet o MediaPipe falla, se avisa y se deja seguir sin comprobación
+// automática: Manuel revisa la foto de todas formas antes de imprimir.
+(function(){
+"use strict";
+
+// ---------- Medidas y precios (fácil de ajustar) ----------
+const MM_ALTO=32, MM_ANCHO=26;              // tamaño oficial de la foto de carné en España
+const OUT_H=1200, OUT_W=Math.round(OUT_H*MM_ANCHO/MM_ALTO);  // lienzo de salida (975×1200)
+const CABEZA_FRAC=0.74;      // la cabeza (coronilla a barbilla) ocupa este % del alto de la foto
+const MARGEN_SUP=0.11;       // aire desde arriba de la foto hasta la coronilla
+const TRAMOS_PPP=[300,220,150];  // calidad.js: alta/media/baja (foto pequeña y muy detallada, exige más que un cojín)
+const PRECIOS={digital:5.90, impresas:8.00};   // "impresas" incluye el archivo digital también
+const CM_HOJA=10;  // hoja de impresión 10×15 cm con varias copias (de momento no se genera sola; sirve para el futuro)
+
+// Umbrales de los avisos (no bloquean el pedido, solo avisan; Manuel revisa luego)
+const LIM={tilt:11, yaw:.24, margenX:.045, margenYsup:.05, margenYinf:.05, brillo:[58,222], contraste:16, nitidez:13};
+
+// ---------- Cargar MediaPipe (una vez) ----------
+let cargando=null;
+function cargarScript(src){
+  return new Promise((ok,mal)=>{
+    const s=document.createElement("script"); s.src=src; s.crossOrigin="anonymous";
+    s.onload=()=>ok(); s.onerror=()=>mal(new Error("No se pudo cargar "+src));
+    document.head.appendChild(s);
+  });
+}
+let faceMesh=null, selfieSeg=null;
+function cargar(){
+  if(cargando) return cargando;
+  cargando=(async()=>{
+    const BASE="https://cdn.jsdelivr.net/npm/";
+    await Promise.all([
+      cargarScript(BASE+"@mediapipe/face_mesh/face_mesh.js"),
+      cargarScript(BASE+"@mediapipe/selfie_segmentation/selfie_segmentation.js")
+    ]);
+    faceMesh=new window.FaceMesh({locateFile:f=>BASE+"@mediapipe/face_mesh/"+f});
+    faceMesh.setOptions({maxNumFaces:2, refineLandmarks:false, minDetectionConfidence:0.5});
+    selfieSeg=new window.SelfieSegmentation({locateFile:f=>BASE+"@mediapipe/selfie_segmentation/"+f});
+    selfieSeg.setOptions({modelSelection:1});
+  })().catch(e=>{ cargando=null; throw e; });
+  return cargando;
+}
+function una(sol,imagen){
+  return new Promise(res=>{ sol.onResults(r=>res(r)); sol.send({image:imagen}); });
+}
+
+// ---------- Abrir una foto (cámara o archivo) en un canvas, respetando la orientación EXIF ----------
+async function aCanvas(origen){
+  let bmp;
+  if(origen instanceof File || origen instanceof Blob) bmp=await createImageBitmap(origen,{imageOrientation:"from-image"});
+  else bmp=origen; // ya es un <video> o ImageBitmap
+  const w=bmp.videoWidth||bmp.width, h=bmp.videoHeight||bmp.height;
+  const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+  cv.getContext("2d").drawImage(bmp,0,0,w,h);
+  if(bmp.close) bmp.close();
+  return cv;
+}
+
+// ---------- Medidas de calidad de imagen (luz, contraste, nitidez) sobre la zona de la cara ----------
+function calidadImagen(cv,caja){
+  const g=cv.getContext("2d");
+  const x=Math.max(0,Math.round(caja.x)), y=Math.max(0,Math.round(caja.y));
+  const w=Math.min(cv.width-x,Math.round(caja.w)), h=Math.min(cv.height-y,Math.round(caja.h));
+  if(w<4||h<4) return {brillo:0,contraste:0,nitidez:0};
+  const d=g.getImageData(x,y,w,h).data;
+  const n=w*h, gris=new Float32Array(n);
+  let suma=0;
+  for(let i=0,p=0;i<n;i++,p+=4){ const l=0.2126*d[p]+0.7152*d[p+1]+0.0722*d[p+2]; gris[i]=l; suma+=l; }
+  const media=suma/n;
+  let var2=0; for(let i=0;i<n;i++) var2+=(gris[i]-media)*(gris[i]-media);
+  const contraste=Math.sqrt(var2/n);
+  // Nitidez: varianza del laplaciano (kernel simple), sobre una rejilla para que sea rápido
+  let s=0,s2=0,k=0;
+  for(let yy=1;yy<h-1;yy+=2) for(let xx=1;xx<w-1;xx+=2){
+    const i=yy*w+xx, lap=4*gris[i]-gris[i-1]-gris[i+1]-gris[i-w]-gris[i+w];
+    s+=lap; s2+=lap*lap; k++;
+  }
+  const nitidez=k?Math.sqrt(Math.max(0,s2/k-(s/k)*(s/k))):0;
+  return {brillo:media,contraste,nitidez};
+}
+
+// ---------- Geometría de la cara a partir de los puntos de MediaPipe ----------
+function geometria(lm,w,h){
+  const P=i=>({x:lm[i].x*w,y:lm[i].y*h});
+  const barbilla=P(152), entrecejo=P(10);
+  const ojoI={x:(P(33).x+P(133).x)/2,y:(P(33).y+P(133).y)/2};   // ojo de la izquierda de la imagen
+  const ojoD={x:(P(263).x+P(362).x)/2,y:(P(263).y+P(362).y)/2}; // ojo de la derecha de la imagen
+  const nariz=P(1);
+  const distOjos=Math.hypot(ojoD.x-ojoI.x,ojoD.y-ojoI.y);
+  const tiltDeg=Math.abs(Math.atan2(ojoD.y-ojoI.y,ojoD.x-ojoI.x)*180/Math.PI);
+  const yawRatio=distOjos?Math.abs(nariz.x-(ojoI.x+ojoD.x)/2)/distOjos:1;
+  // La malla no llega a la coronilla ni incluye el pelo: se estima a partir de barbilla-entrecejo
+  const barbillaEntrecejo=barbilla.y-entrecejo.y;
+  const coronilla=barbilla.y-barbillaEntrecejo/0.58;
+  const altoCabeza=barbilla.y-coronilla;
+  let minX=Infinity,maxX=-Infinity;
+  lm.forEach(pt=>{ const x=pt.x*w; if(x<minX)minX=x; if(x>maxX)maxX=x; });
+  return {barbilla,coronilla,altoCabeza,centroX:(minX+maxX)/2,minX,maxX,tiltDeg,yawRatio,distOjos};
+}
+
+// ---------- Analizar una foto y preparar el recorte ----------
+// Devuelve {disponible, dura:[motivos que impiden seguir], avisos:[motivos que solo avisan], canvas, ppp}
+async function analizar(origen){
+  const shot=await aCanvas(origen);
+  const dura=[], avisos=[];
+  let mediapipe=true;
+  try{ await cargar(); }catch(e){ mediapipe=false; }
+
+  if(!mediapipe){
+    avisos.push("No se ha podido comprobar la foto automáticamente (sin conexión). La revisaremos nosotros antes de imprimir.");
+    return {disponible:true, dura, avisos, canvas:recortarCentro(shot), original:shot, ppp:null, geom:null};
+  }
+
+  const r=await una(faceMesh,shot);
+  const caras=(r.multiFaceLandmarks||[]);
+  if(caras.length===0){ dura.push("No se ha detectado ninguna cara. Repite la foto con más luz y de frente."); return {disponible:false,dura,avisos,original:shot}; }
+  if(caras.length>1){ dura.push("Se ha detectado más de una persona. Hazte la foto tú solo/a."); return {disponible:false,dura,avisos,original:shot}; }
+
+  const geo=geometria(caras[0],shot.width,shot.height);
+  if(geo.tiltDeg>LIM.tilt) avisos.push("Parece que la cabeza está algo ladeada.");
+  if(geo.yawRatio>LIM.yaw) avisos.push("Parece que la cara no está del todo de frente.");
+
+  const q=calidadImagen(shot,{x:geo.minX,y:geo.coronilla,w:geo.maxX-geo.minX,h:geo.altoCabeza});
+  if(q.brillo<LIM.brillo[0]) avisos.push("La foto se ve algo oscura.");
+  else if(q.brillo>LIM.brillo[1]) avisos.push("La foto se ve algo quemada por el flash o la luz.");
+  if(q.contraste<LIM.contraste) avisos.push("La foto tiene poco contraste (luz muy plana).");
+  if(q.nitidez<LIM.nitidez) avisos.push("La foto parece poco nítida. Limpia la cámara y no te muevas.");
+
+  // Recorte: la cabeza debe ocupar CABEZA_FRAC del alto final, con MARGEN_SUP de aire arriba
+  const escala=(OUT_H*CABEZA_FRAC)/geo.altoCabeza;
+  const altoFuente=OUT_H/escala, anchoFuente=OUT_W/escala;
+  const arribaFuente=geo.coronilla-altoFuente*MARGEN_SUP;
+  const izqFuente=geo.centroX-anchoFuente/2;
+  // Márgenes: ¿la cara queda dentro de la foto original con hueco a los lados?
+  if(izqFuente<shot.width*LIM.margenX*-1 || izqFuente+anchoFuente>shot.width*(1+LIM.margenX))
+    avisos.push("Acércate o aléjate un poco para que la cabeza entre entera.");
+  if(arribaFuente<-shot.height*LIM.margenYsup) avisos.push("Falta espacio por encima de la cabeza; aléjate un poco.");
+
+  // Fondo blanco automático
+  let limpio=shot;
+  try{
+    const rs=await una(selfieSeg,shot);
+    if(rs.segmentationMask){
+      const tmp=document.createElement("canvas"); tmp.width=shot.width; tmp.height=shot.height;
+      const tg=tmp.getContext("2d");
+      tg.drawImage(rs.segmentationMask,0,0,tmp.width,tmp.height);
+      tg.globalCompositeOperation="source-in";
+      tg.drawImage(shot,0,0,tmp.width,tmp.height);
+      tg.globalCompositeOperation="destination-over";
+      tg.fillStyle="#ffffff"; tg.fillRect(0,0,tmp.width,tmp.height);
+      limpio=tmp;
+    }
+  }catch(e){ avisos.push("No se ha podido limpiar el fondo automáticamente."); }
+
+  const out=document.createElement("canvas"); out.width=OUT_W; out.height=OUT_H;
+  const og=out.getContext("2d"); og.imageSmoothingEnabled=true; og.imageSmoothingQuality="high";
+  og.fillStyle="#fff"; og.fillRect(0,0,OUT_W,OUT_H);
+  og.drawImage(limpio,
+    Math.max(0,izqFuente),Math.max(0,arribaFuente),
+    Math.min(anchoFuente,shot.width-Math.max(0,izqFuente)),Math.min(altoFuente,shot.height-Math.max(0,arribaFuente)),
+    Math.max(0,(0-izqFuente)*escala),Math.max(0,(0-arribaFuente)*escala),
+    Math.min(OUT_W,(shot.width-Math.max(0,izqFuente))*escala),Math.min(OUT_H,(shot.height-Math.max(0,arribaFuente))*escala));
+
+  const ppp=Math.round((anchoFuente)/(MM_ANCHO/25.4));
+  return {disponible:true, dura, avisos, canvas:out, original:shot, ppp, geom:geo};
+}
+
+// Recorte simple de reserva (centrado) cuando no hay comprobación automática disponible
+function recortarCentro(shot){
+  const out=document.createElement("canvas"); out.width=OUT_W; out.height=OUT_H;
+  const og=out.getContext("2d"), destR=OUT_W/OUT_H, srcR=shot.width/shot.height;
+  let sw=shot.width, sh=shot.height, sx=0, sy=0;
+  if(srcR>destR){ sw=shot.height*destR; sx=(shot.width-sw)/2; } else { sh=shot.width/destR; sy=(shot.height-sh)/2; }
+  og.drawImage(shot,sx,sy,sw,sh,0,0,OUT_W,OUT_H);
+  return out;
+}
+
+window.QLFotoCarne={MM_ALTO,MM_ANCHO,OUT_W,OUT_H,TRAMOS_PPP,PRECIOS,analizar,cargar};
+})();

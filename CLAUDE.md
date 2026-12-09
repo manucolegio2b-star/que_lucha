@@ -14,6 +14,7 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - `cojines.html` cuadrícula de todos los cojines con filtros: Todos · Nacimiento · Jubilación · Parejas · Con tus fotos (también `#categoria`).
 - `personalizar.html?d=<id>` cojines con textos (y foto si el diseño tiene `ventana`).
 - `cojin-fotos.html` cojín con fotos (una grande o collage), usa `fotocojin.js`.
+- `foto-carne.html` foto de carné (DNI, pasaporte...), usa `fotocarne.js`. Ver sección propia más abajo.
 - `pedir.html` calendarios: Que Lucha!, Póster Premium (raton, nido, conejo, colores) y «Calendario de portada y 12 páginas» (id `12hojas`). Acepta `?p=producto&v=diseño`.
 - `admin.html` panel de pedidos (con sesión). Genera los archivos de imprenta a 200 ppp.
 - `menu.js` menú común · `visor.js` visor «ver en grande» (copia reducida a 760 px, nunca calidad de imprenta) · `config.js` claves públicas.
@@ -45,6 +46,14 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - Borrar categoría con productos: el panel obliga a elegir a qué otra categoría pasan. Borrar producto: avisa si tiene pedidos y ofrece ocultarlo.
 - Portada: los productos con «Destacado» salen primero entre los seis de `index.html`.
 - Archivos nuevos: `catalogo.js` (lectura común), `producto.js`, `categoria.html`, `producto.html`, `admin-catalogo.html`. `categoria.html` y `producto.html` comparten cabecera y pie con `productos.html`: si se cambian allí, cambiarlos también aquí.
+
+## Foto de carné (DNI, pasaporte, carné de conducir...)
+- Página propia `foto-carne.html` (no pasa por `producto.html`, porque necesita cámara en vivo y comprobación automática, que el motor genérico de `producto.js` no hace). Para que salga en la web, Manuel crea una categoría en `admin-catalogo.html` con el enlace `foto-carne.html` (igual que Calendarios → `pedir.html` o Cojines → `cojines.html`): no hace falta crear ningún producto dentro.
+- `fotocarne.js`: carga MediaPipe (gratis, de internet: `@mediapipe/face_mesh` y `@mediapipe/selfie_segmentation`) para comprobar que la foto vale (una sola cara, derecha, de frente, con luz, nítida y con sitio para la cabeza) y recortarla a 32×26 mm con fondo blanco automático. Si no hay internet o MediaPipe falla, se avisa y se deja seguir sin comprobar (Manuel la revisa de todas formas). Los avisos nunca bloquean el pedido (salvo «no se ve ninguna cara» o «hay más de una persona»): el cliente puede seguir igual, como con `calidad.js`.
+- El pedido llega como cualquier otro de la tienda: `producto:"tienda"`, sin `modelo` (no hay fila en `productos`), con dos fotos en `datos.fotos`: la recortada (lista para imprimir) y la original del cliente (por si hay que recortarla a mano). Se ve en `admin.html` igual que cualquier pedido de tienda, sin tocar ese archivo.
+- Precios en `fotocarne.js` (`PRECIOS`): solo digital 5,90 €, digital + 8 copias impresas 8 €. Fácil de cambiar ahí.
+- Pago y entrega en persona en la tienda, como el resto de productos.
+- Pendiente si se quiere mejorar más adelante: generar en `admin.html` una hoja de 10×15 cm con varias copias para imprimir de una vez (de momento Manuel imprime la foto recortada él mismo).
 
 ## Cosas a tener en cuenta
 - No crear productos con personajes protegidos (Disney, etc.): ya se rechazó un diseño de Mickey y Minnie; ofrecer la misma idea sin los personajes.
