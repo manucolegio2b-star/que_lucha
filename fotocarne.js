@@ -10,8 +10,8 @@
 // ---------- Medidas y precios (fácil de ajustar) ----------
 const MM_ALTO=32, MM_ANCHO=26;              // tamaño oficial de la foto de carné en España
 const OUT_H=1200, OUT_W=Math.round(OUT_H*MM_ANCHO/MM_ALTO);  // lienzo de salida (975×1200)
-const CABEZA_FRAC=0.74;      // la cabeza (coronilla a barbilla) ocupa este % del alto de la foto
-const MARGEN_SUP=0.11;       // aire desde arriba de la foto hasta la coronilla
+const CABEZA_FRAC=0.72;      // la cabeza (coronilla a barbilla) ocupa este % del alto de la foto
+const MARGEN_SUP=0.08;       // aire desde arriba de la foto hasta la coronilla
 const TRAMOS_PPP=[300,220,150];  // calidad.js: alta/media/baja (foto pequeña y muy detallada, exige más que un cojín)
 const PRECIOS={digital:5.90, impresas:8.00};   // "impresas" incluye el archivo digital también
 const CM_HOJA=10;  // hoja de impresión 10×15 cm con varias copias (de momento no se genera sola; sirve para el futuro)
@@ -93,17 +93,39 @@ function geometria(lm,w,h){
   const distOjos=Math.hypot(ojoD.x-ojoI.x,ojoD.y-ojoI.y);
   const tiltDeg=Math.abs(Math.atan2(ojoD.y-ojoI.y,ojoD.x-ojoI.x)*180/Math.PI);
   const yawRatio=distOjos?Math.abs(nariz.x-(ojoI.x+ojoD.x)/2)/distOjos:1;
-  // La malla no llega a la coronilla ni incluye el pelo: se estima a partir de barbilla-entrecejo
-  const barbillaEntrecejo=barbilla.y-entrecejo.y;
-  const coronilla=barbilla.y-barbillaEntrecejo/0.58;
+  // La malla llega hasta lo alto de la frente (punto 10), no al pelo. Estimación de reserva de la coronilla
+  // (si la silueta de la persona está disponible, analizar() la sustituye por el punto real más alto del pelo):
+  // de la barbilla a lo alto de la frente suele ser ~80 % de la cabeza entera.
+  const barbillaFrente=barbilla.y-entrecejo.y;
+  const coronilla=barbilla.y-barbillaFrente/0.80;
   const altoCabeza=barbilla.y-coronilla;
   let minX=Infinity,maxX=-Infinity;
   lm.forEach(pt=>{ const x=pt.x*w; if(x<minX)minX=x; if(x>maxX)maxX=x; });
-  return {barbilla,coronilla,altoCabeza,centroX:(minX+maxX)/2,minX,maxX,tiltDeg,yawRatio,distOjos};
+  return {barbilla,frente:entrecejo.y,coronilla,altoCabeza,centroX:(minX+maxX)/2,minX,maxX,tiltDeg,yawRatio,distOjos};
+}
+
+// ---------- Lo alto del pelo a partir de la silueta de la persona ----------
+// Busca, en una franja vertical centrada en la cara, la primera fila (de arriba abajo) donde ya hay persona.
+function coronillaReal(mascara,geo){
+  const w=mascara.width, h=mascara.height;
+  const anchoCara=geo.maxX-geo.minX, x0=Math.max(0,Math.round(geo.centroX-anchoCara*.22)), x1=Math.min(w,Math.round(geo.centroX+anchoCara*.22));
+  const yMax=Math.round(geo.frente); if(x1-x0<4||yMax<2) return null;
+  const d=mascara.getContext("2d").getImageData(x0,0,x1-x0,yMax).data, ancho=x1-x0;
+  // el valor de la silueta va en el canal alfa (y a veces en el rojo): se usa el mayor
+  const val=i=>Math.max(d[i+3]<255?d[i+3]:0,d[i]);
+  let fila=null;
+  for(let y=0;y<yMax;y++){
+    let n=0; for(let x=0;x<ancho;x++){ if(val((y*ancho+x)*4)>140) n++; }
+    if(n>ancho*.35){ fila=y; break; }
+  }
+  if(fila==null) return null;
+  // Comprobación de sentido común: la coronilla debe quedar entre 5 % y 60 % de la distancia barbilla-frente por encima de la frente
+  const bf=geo.barbilla.y-geo.frente, sobre=geo.frente-fila;
+  if(sobre<bf*.05||sobre>bf*.6) return null;
+  return fila;
 }
 
 // ---------- Analizar una foto y preparar el recorte ----------
-// Devuelve {disponible, dura:[motivos que impiden seguir], avisos:[motivos que solo avisan], canvas, ppp}
 // Añade un control a la lista, con el mismo formato que se pinta en pantalla:
 // {nombre, ok, mensaje, bloquea}. bloquea=true impide seguir (solo "Rostro único").
 function nuevosChecks(){
@@ -146,29 +168,17 @@ async function analizar(origen){
   add("Mirada de frente", geo.yawRatio<=LIM.yaw, "Mirando de frente.", "Parece que la cara no está del todo de frente. Mira directamente a la cámara.", false);
   add("Cabeza recta", geo.tiltDeg<=LIM.tilt, "La cabeza está recta.", "Parece que la cabeza está algo ladeada. Endereza la cabeza, sin inclinarla.", false);
 
-  const q=calidadImagen(shot,{x:geo.minX,y:geo.coronilla,w:geo.maxX-geo.minX,h:geo.altoCabeza});
-  add("Luz adecuada", q.brillo>=LIM.brillo[0]&&q.brillo<=LIM.brillo[1],
-    "Hay buena luz.", q.brillo<LIM.brillo[0]?"La foto se ve algo oscura. Busca una luz suave de frente.":"La foto se ve algo quemada por el flash o la luz.", false);
-  add("Contraste suficiente", q.contraste>=LIM.contraste, "El contraste es correcto.", "La foto tiene poco contraste; evita contraluces.", false);
-  add("Nitidez", q.nitidez>=LIM.nitidez, "La foto está nítida.", "La foto parece poco nítida. Limpia la cámara, quédate quieto y repite.", false);
-
-  // Recorte: la cabeza debe ocupar CABEZA_FRAC del alto final, con MARGEN_SUP de aire arriba
-  const escala=(OUT_H*CABEZA_FRAC)/geo.altoCabeza;
-  const altoFuente=OUT_H/escala, anchoFuente=OUT_W/escala;
-  const arribaFuente=geo.coronilla-altoFuente*MARGEN_SUP;
-  const izqFuente=geo.centroX-anchoFuente/2;
-  // Márgenes: ¿la cara queda dentro de la foto original con hueco a los lados? (corrige el check "Rostro completo" de arriba)
-  const cabe=!(izqFuente<shot.width*LIM.margenX*-1 || izqFuente+anchoFuente>shot.width*(1+LIM.margenX) || arribaFuente<-shot.height*LIM.margenYsup);
-  if(!cabe){ const c=checks.find(c=>c.nombre==="Rostro completo"); c.ok=false; c.mensaje="Falta margen alrededor de la cabeza; aléjate un poco y repite."; }
-
-  // Fondo blanco automático
-  let limpio=shot;
+  // Silueta de la persona: sirve para el fondo blanco y para encontrar lo alto del pelo
+  let mascara=null, limpio=shot;
   try{
     const rs=await una(selfieSeg,shot);
     if(rs.segmentationMask){
+      const mk=document.createElement("canvas"); mk.width=shot.width; mk.height=shot.height;
+      mk.getContext("2d").drawImage(rs.segmentationMask,0,0,mk.width,mk.height);
+      mascara=mk;
       const tmp=document.createElement("canvas"); tmp.width=shot.width; tmp.height=shot.height;
       const tg=tmp.getContext("2d");
-      tg.drawImage(rs.segmentationMask,0,0,tmp.width,tmp.height);
+      tg.drawImage(mk,0,0);
       tg.globalCompositeOperation="source-in";
       tg.drawImage(shot,0,0,tmp.width,tmp.height);
       tg.globalCompositeOperation="destination-over";
@@ -176,17 +186,36 @@ async function analizar(origen){
       limpio=tmp;
     }
   }catch(e){ add("Fondo blanco",false,"","No se ha podido poner el fondo en blanco automáticamente.",false); }
+  if(mascara){
+    const c=coronillaReal(mascara,geo);
+    if(c!=null){ geo.coronilla=c; geo.altoCabeza=geo.barbilla.y-c; }
+  }
+
+  const q=calidadImagen(shot,{x:geo.minX,y:geo.coronilla,w:geo.maxX-geo.minX,h:geo.altoCabeza});
+  add("Luz adecuada", q.brillo>=LIM.brillo[0]&&q.brillo<=LIM.brillo[1],
+    "Hay buena luz.", q.brillo<LIM.brillo[0]?"La foto se ve algo oscura. Busca una luz suave de frente.":"La foto se ve algo quemada por el flash o la luz.", false);
+  add("Contraste suficiente", q.contraste>=LIM.contraste, "El contraste es correcto.", "La foto tiene poco contraste; evita contraluces.", false);
+  add("Nitidez", q.nitidez>=LIM.nitidez, "La foto está nítida.", "La foto parece poco nítida. Limpia la cámara, quédate quieto y repite.", false);
+
+  // Recorte: la cabeza (coronilla a barbilla) ocupa CABEZA_FRAC del alto final, con MARGEN_SUP de aire arriba
+  const escala=(OUT_H*CABEZA_FRAC)/geo.altoCabeza;
+  const altoFuente=OUT_H/escala, anchoFuente=OUT_W/escala;
+  const arribaFuente=geo.coronilla-altoFuente*MARGEN_SUP;
+  const izqFuente=geo.centroX-anchoFuente/2;
+  // ¿La foto original llega a cubrir el recorte? Si no, faltaría hueco alrededor de la cabeza (o los hombros)
+  const cabe=!(izqFuente<-shot.width*LIM.margenX || izqFuente+anchoFuente>shot.width*(1+LIM.margenX) ||
+               arribaFuente<-shot.height*LIM.margenYsup || arribaFuente+altoFuente>shot.height*(1+LIM.margenYinf));
+  if(!cabe){ const c=checks.find(c=>c.nombre==="Rostro completo"); c.ok=false; c.mensaje="Falta hueco alrededor de la cabeza o no se ven los hombros; aléjate un poco y repite."; }
 
   const out=document.createElement("canvas"); out.width=OUT_W; out.height=OUT_H;
   const og=out.getContext("2d"); og.imageSmoothingEnabled=true; og.imageSmoothingQuality="high";
   og.fillStyle="#fff"; og.fillRect(0,0,OUT_W,OUT_H);
-  og.drawImage(limpio,
-    Math.max(0,izqFuente),Math.max(0,arribaFuente),
-    Math.min(anchoFuente,shot.width-Math.max(0,izqFuente)),Math.min(altoFuente,shot.height-Math.max(0,arribaFuente)),
-    Math.max(0,(0-izqFuente)*escala),Math.max(0,(0-arribaFuente)*escala),
-    Math.min(OUT_W,(shot.width-Math.max(0,izqFuente))*escala),Math.min(OUT_H,(shot.height-Math.max(0,arribaFuente))*escala));
+  // Se dibuja la foto entera escalada y desplazada; el lienzo recorta lo que sobra (sin deformar nunca)
+  og.drawImage(limpio,-izqFuente*escala,-arribaFuente*escala,shot.width*escala,shot.height*escala);
 
   const ppp=Math.round((anchoFuente)/(MM_ANCHO/25.4));
+  add("Resolución suficiente", ppp>=TRAMOS_PPP[1], "Tiene calidad para imprimir.",
+    "La foto tiene poca resolución y puede salir borrosa al imprimir. Hazla con la cámara de atrás o súbela sin recortar ni reenviar por WhatsApp.", false);
   return {bloqueado:false, checks, canvas:out, original:shot, ppp, geom:geo};
 }
 
