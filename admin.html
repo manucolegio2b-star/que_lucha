@@ -143,6 +143,7 @@ const esFoto=p=>p.producto==="cojin"&&!!(p.datos&&p.datos.cojin_fotos);
 // Productos de la tienda 2.0 (catálogo que se maneja en admin-catalogo.html)
 const esTienda=p=>p.producto==="tienda";
 const tiendaDe=p=>(p.datos&&p.datos.tienda)||{};
+const esCarne=p=>esTienda(p)&&/foto de carn/i.test(tiendaDe(p).producto||"");
 const euros=n=>{ n=Number(n)||0; return (Math.round(n*100)%100?n.toFixed(2).replace(".",","):String(Math.round(n)))+" €"; };
 const precioDe=p=>esTienda(p)?euros(tiendaDe(p).precio):(esFoto(p)?(FC&&FC.PRECIO||"Precio por decidir"):((PRODUCTOS[p.producto]||{}).precio||""));
 Object.values((window.QLTextos&&QLTextos.DISENOS)||{}).forEach(d=>{ MODELOS[d.id]=d.corto; });
@@ -541,7 +542,9 @@ function tiendaPedido(p){
     (r.length?'<section class="card"><h2>Lo que ha pedido el cliente</h2>'+r.map(x=>'<div class="kv" style="align-items:flex-start"><span>'+esc(x.etiqueta)+'</span><span style="white-space:pre-line;text-align:right">'+(esc(x.valor)||'<i class="sm">(vacío)</i>')+'</span></div>').join("")+'</section>':'');
 }
 function tiendaCaja(p){
-  return '<section class="card"><h2>Tienda</h2><p class="sm" style="margin:0">Producto del catálogo. Revisa lo que ha pedido el cliente y sus fotos (pulsa «Abrir original» para descargarlas a tamaño completo y preparar la impresión).</p>'+
+  return (esCarne(p)?'<section class="card"><h2>Hoja para imprimir</h2><p class="sm" style="margin:0 0 12px">10 × 15 cm a 200 ppp con 8 fotos de carné de 26 × 32 mm (2 filas de 4) y marcas de corte. Se hace con la foto recortada.</p>'+
+    (p.datos&&p.datos.fotos_borradas?'<button class="b pri" disabled>Generar hoja</button><p class="sm">Las fotos de este pedido ya se han borrado.</p>':'<button class="b pri" id="hojacarne" style="width:100%">Generar hoja</button><div id="hojaprev"></div>')+'</section>':'')+
+    '<section class="card"><h2>Tienda</h2><p class="sm" style="margin:0">Producto del catálogo. Revisa lo que ha pedido el cliente y sus fotos (pulsa «Abrir original» para descargarlas a tamaño completo y preparar la impresión).</p>'+
     (p.modelo?'<a class="b full" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="producto.html?p='+encodeURIComponent(p.modelo)+'" target="_blank" rel="noopener">Ver el producto en la web ↗</a>':'')+'</section>';
 }
 function pintarFicha(num){
@@ -577,6 +580,19 @@ function pintarFicha(num){
    '</div></div></main>';
   enlazarComun();
   $("#pago").onclick=()=>guardarCambios(p,{pagado:!p.pagado});
+  const hc=$("#hojacarne"); if(hc) hc.onclick=async()=>{
+    hc.disabled=true; hc.textContent="Generando…";
+    try{
+      const cv=await hojaCarne(p), blob=await jpgA200(cv), url=URL.createObjectURL(blob), nombre="carne_"+p.numero+"_10x15.jpg";
+      $("#hojaprev").innerHTML='<img src="'+url+'" alt="Hoja 10 × 15" style="width:100%;margin-top:12px;border-radius:6px;box-shadow:0 2px 10px rgba(17,24,39,.15);cursor:zoom-in">'+
+        '<p class="sm" style="margin:8px 0">'+cv.width+' × '+cv.height+' px · 200 ppp · '+Math.round(blob.size/1024)+' KB</p>'+
+        '<div style="display:flex;gap:8px"><button class="b" id="hojaver" style="flex:1">Ver en grande</button><button class="b pri" id="hojadesc" style="flex:1">Descargar JPG</button></div>';
+      $("#hojaprev img").onclick=$("#hojaver").onclick=()=>zoom(url);
+      $("#hojadesc").onclick=()=>descargar(blob,nombre);
+      hc.textContent="Volver a generar";
+    }catch(e){ aviso("No se ha podido generar la hoja: "+e.message); hc.textContent="Generar hoja"; }
+    hc.disabled=false;
+  };
   const el=$("#enlista"); if(el) el.onclick=()=>marcarLista(apuDe(p),true);
   const sig=$("#sig"); if(sig) sig.onclick=async()=>{ if(p.situacion==="rev"){ const todas=(p.fotos||[]).every(f=>(p.fotos_ok||{})[archivo(f)]==="ok"); if(!todas&&!confirm("Hay fotos sin aprobar o rechazadas. ¿Marcar igualmente como revisadas?")) return; } await guardarCambios(p,{situacion:ORDEN[idx+1]}); if(ORDEN[idx+1]==="ent"&&(p.fotos||[]).length&&confirm("Pedido entregado. ¿Borrar ahora las fotos del cliente?")) await borrarFotos(p); };
   const bf=$("#borrarfotos"); if(bf) bf.onclick=async()=>{ if(!confirm("¿Borrar las fotos de este cliente (originales y montaje)? No se puede deshacer y ya no podrás generar el calendario.")) return; bf.disabled=true; await borrarFotos(p); };
@@ -635,6 +651,35 @@ async function pngA200(cv){
   const ch=new Uint8Array(21), v=new DataView(ch.buffer); v.setUint32(0,9); ch.set([112,72,89,115],4); v.setUint32(8,7874); v.setUint32(12,7874); ch[16]=1; v.setUint32(17,crc(ch.subarray(4,17)));
   const i=33; // tras la firma (8) y el bloque IHDR (25)
   return new Blob([u.subarray(0,i),ch,u.subarray(i)],{type:"image/png"});
+}
+// Hoja de 10 × 15 cm (apaisada) a 200 ppp con 8 fotos de carné (2 filas de 4) y marcas de corte
+const HOJA_CARNE={ancho:150,alto:100,foto:[26,32],cols:4,filas:2,hueco:6,ppp:200};
+async function hojaCarne(p){
+  const d=p.datos||{}, etq=d.etiquetas||[], fotos=p.fotos||[];
+  let i=etq.findIndex(t=>/recortada/i.test(t)); if(i<0) i=0;
+  if(!fotos[i]) throw new Error("Este pedido no tiene foto.");
+  const [url]=await urlsFirmadas([fotos[i]]);
+  const bmp=await createImageBitmap(await (await fetch(url)).blob());
+  const H=HOJA_CARNE, mm=H.ppp/25.4, W=Math.round(H.ancho*mm), A=Math.round(H.alto*mm);
+  const fw=H.foto[0], fh=H.foto[1];
+  const x0=(H.ancho-(H.cols*fw+(H.cols-1)*H.hueco))/2, y0=(H.alto-(H.filas*fh+(H.filas-1)*H.hueco))/2;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=A;
+  const g=cv.getContext("2d"); g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
+  g.fillStyle="#fff"; g.fillRect(0,0,W,A);
+  g.strokeStyle="#9AA4B2"; g.lineWidth=1;
+  for(let f=0;f<H.filas;f++) for(let c=0;c<H.cols;c++){
+    const x=(x0+c*(fw+H.hueco))*mm, y=(y0+f*(fh+H.hueco))*mm, w=fw*mm, h=fh*mm;
+    g.drawImage(bmp,x,y,w,h);
+    // marcas de corte en las esquinas, por fuera de la foto
+    const m=2.5*mm, s=.8*mm; g.beginPath();
+    [[x,y,-1,-1],[x+w,y,1,-1],[x,y+h,-1,1],[x+w,y+h,1,1]].forEach(([cx,cy,dx,dy])=>{
+      g.moveTo(cx+dx*s,cy); g.lineTo(cx+dx*(s+m),cy); g.moveTo(cx,cy+dy*s); g.lineTo(cx,cy+dy*(s+m)); });
+    g.stroke();
+  }
+  if(bmp.close) bmp.close();
+  g.fillStyle="#9AA4B2"; g.font=Math.round(2.6*mm)+"px system-ui,sans-serif"; g.textAlign="center";
+  g.fillText("Pedido "+p.numero+" · "+(d.nombre||"")+" · foto de carné 26 × 32 mm",W/2,A-4*mm);
+  return cv;
 }
 // JPG con la resolución anotada a 200 ppp (Photoshop lo abre a 32 × 45 cm)
 async function jpgA200(cv){

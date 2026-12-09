@@ -401,6 +401,18 @@ function pararStream(){ if(S.stream){ S.stream.getTracks().forEach(t=>t.stop());
 function cerrarCamara(){ pararStream(); S.camara=false; pintarFoto(); }
 async function capturar(){
   const v=$("#video"); if(!v||!v.videoWidth) return;
+  const btn=$("#capturar"); if(btn){ btn.disabled=true; btn.textContent="Haciendo la foto…"; }
+  // Si el navegador lo permite (Chrome en Android), se dispara una foto de verdad a la resolución
+  // máxima del sensor, en vez de sacar un fotograma del vídeo (que tiene mucha menos resolución).
+  const pista=S.stream&&S.stream.getVideoTracks()[0];
+  if(window.ImageCapture&&pista){
+    try{
+      const ic=new ImageCapture(pista); let ajustes={};
+      try{ const cap=await ic.getPhotoCapabilities(); if(cap&&cap.imageWidth&&cap.imageWidth.max) ajustes={imageWidth:cap.imageWidth.max,imageHeight:cap.imageHeight.max}; }catch(e){}
+      const foto=await ic.takePhoto(ajustes);
+      if(foto&&foto.size>50000){ pararStream(); S.camara=false; await procesar(foto); return; }
+    }catch(e){ console.warn("Foto a resolución completa no disponible; se usa el vídeo",e); }
+  }
   const cv=document.createElement("canvas"); cv.width=v.videoWidth; cv.height=v.videoHeight;
   cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
   pararStream(); S.camara=false;
@@ -484,14 +496,10 @@ function validar(){
   return !Object.keys(S.E).length;
 }
 function aBlob(cv,calidad){ return new Promise(ok=>cv.toBlob(b=>ok(b),"image/jpeg",calidad)); }
-// El original puede venir muy grande (cámara del móvil): se reduce igual que las fotos de los demás productos
-function reducirOriginal(cv){
-  const max=C.MAX_PX||3000, k=Math.min(1,max/Math.max(cv.width,cv.height));
-  if(k>=1) return aBlob(cv,C.CALIDAD||.85);
-  const r=document.createElement("canvas"); r.width=Math.round(cv.width*k); r.height=Math.round(cv.height*k);
-  r.getContext("2d").drawImage(cv,0,0,r.width,r.height);
-  return aBlob(r,C.CALIDAD||.85);
-}
+// El original del cliente se envía a tamaño completo y con la máxima calidad JPG (sin reducir),
+// por si Manuel tiene que recortarlo a mano. Al pasar por el lienzo se quitan los datos ocultos de la
+// foto (ubicación GPS, modelo del móvil...) y queda bien girada.
+function originalCompleto(cv){ return aBlob(cv,1); }
 let envio=null;
 async function enviar(){
   ["nombre","movil"].forEach(k=>{ const el=$("#d_"+k); if(el) S.datos[k]=el.value; });
@@ -512,7 +520,7 @@ async function enviar(){
     }
     est("Enviando tu pedido…",45);
     if(!envio.subidas[rutaOriginal]&&r.original){
-      const blob=await reducirOriginal(r.original);
+      const blob=await originalCompleto(r.original);
       await http(C.SUPABASE_URL+"/storage/v1/object/"+C.BUCKET+"/"+rutaOriginal,{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"image/jpeg","Cache-Control":"3600"},body:blob});
       envio.subidas[rutaOriginal]=true;
     }
