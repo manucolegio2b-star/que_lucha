@@ -67,24 +67,25 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .plan li{display:flex;gap:8px;align-items:flex-start}
 .plan li svg{flex:none;margin-top:2px;color:#13A4AA}
 .plan .btn,.plan .btn2{flex:none;margin-top:auto}
-.fichas{display:grid;grid-template-columns:1fr;gap:12px}
-.ficha{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(17,24,39,.06)}
-.ficha .par{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ficha figure{margin:0;display:flex;flex-direction:column;gap:6px}
-.ficha figure svg{width:100%;height:auto;display:block;border-radius:10px;border:2px solid #DCF5E6}
-.ficha figure.mal svg{border-color:#FBD5CF}
-.ficha figcaption{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:800;color:#1B7F4B}
-.ficha figure.mal figcaption{color:#B42318}
-.ficha figcaption i{width:18px;height:18px;border-radius:50%;background:#DCF5E6;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
-.ficha figure.mal figcaption i{background:#FDE7E4}
-.ficha .n{display:flex;align-items:center;gap:8px}
-.ficha .n em{flex:none;width:24px;height:24px;border-radius:50%;background:#0C2B4B;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.ficha b{font-size:15px;color:#0C2B4B}
-.ficha span.t{font-size:13px;color:#5B6472;line-height:1.4}
+.fichas{display:grid;grid-template-columns:1fr;gap:14px}
+.ficha{position:relative;background:#fff;border-radius:22px;padding:12px 12px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(12,43,75,.06),0 10px 26px rgba(12,43,75,.08);transition:transform .2s,box-shadow .2s}
+.ficha:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(12,43,75,.06),0 16px 32px rgba(12,43,75,.12)}
+.ficha .par{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(135deg,#E9F7F6,#F5FAFB);border-radius:16px;padding:8px}
+.ficha figure{position:relative;margin:0}
+.ficha figure svg{width:100%;height:auto;display:block;overflow:hidden;border-radius:12px;box-shadow:0 2px 6px rgba(12,43,75,.10)}
+.ficha figure.mal svg{outline:3px solid #FFB4A9;outline-offset:-3px}
+.ficha figure.bien svg{outline:3px solid #8FDDB4;outline-offset:-3px}
+.ficha figcaption{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:800;padding:4px 10px 4px 5px;border-radius:999px;background:#1B9A5A;color:#fff;box-shadow:0 3px 8px rgba(27,154,90,.35)}
+.ficha figure.mal figcaption{background:#E5484D;box-shadow:0 3px 8px rgba(229,72,77,.35)}
+.ficha figcaption i{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.25);font-style:normal;font-size:10.5px;display:flex;align-items:center;justify-content:center}
+.ficha .n{display:flex;align-items:center;gap:10px;margin-top:8px;padding:0 4px}
+.ficha .n em{flex:none;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#13A4AA,#0B7C82);color:#fff;font-style:normal;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(19,164,170,.35)}
+.ficha b{font-size:15.5px;color:#0C2B4B;letter-spacing:-.2px}
+.ficha span.t{font-size:13.2px;color:#5B6472;line-height:1.45;padding:0 4px}
 @media(max-width:819px){
-  .fichas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;gap:12px;margin:0 -20px;padding:4px 20px 10px;scrollbar-width:none}
+  .fichas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;gap:12px;margin:0 -20px;padding:6px 20px 14px;scrollbar-width:none}
   .fichas::-webkit-scrollbar{display:none}
-  .ficha{flex:0 0 78%;max-width:300px;scroll-snap-align:start}
+  .ficha{flex:0 0 80%;max-width:310px;scroll-snap-align:start}
 }
 @media(min-width:820px){ .fichas{grid-template-columns:repeat(3,1fr)} }
 .desliza{font-size:12.5px;color:#6B7280;display:flex;align-items:center;gap:6px}
@@ -238,33 +239,50 @@ const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con
 // retrato(o): o.fondo ("liso"|"cargado"), o.sombra, o.oscura, o.gafas, o.gorra, o.giro (grados), o.cerca, o.boca ("neutra"|"abierta"), o.lado
 function retrato(o){
   o=o||{};
-  const piel="#EBC8AD", pelo="#3B2F2A", ropa="#0B8A90";
-  let s='<svg viewBox="0 0 104 128" aria-hidden="true">';
-  s+='<rect width="104" height="128" fill="'+(o.oscura?"#9AA3AA":o.fondo==="cargado"?"#E9DCC8":"#F7F9FA")+'"/>';
+  const piel="#F4C9A8", pielS="#E3AA86", pelo="#6E3F24", peloO="#4B2816", ropa="url(#qlRopa)";
+  let s='<svg viewBox="0 0 120 150" aria-hidden="true"><defs>'+
+    '<linearGradient id="qlRopa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CC6B4"/><stop offset="1" stop-color="#1E9F90"/></linearGradient>'+
+    '<radialGradient id="qlPiel" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FBD9BE"/><stop offset=".7" stop-color="'+piel+'"/><stop offset="1" stop-color="'+pielS+'"/></radialGradient>'+
+    '<linearGradient id="qlFondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF5F7"/></linearGradient>'+
+    '<linearGradient id="qlPared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3E3CC"/><stop offset="1" stop-color="#E4CDAE"/></linearGradient>'+
+    '</defs>';
+  s+='<rect width="120" height="150" fill="'+(o.fondo==="cargado"?"url(#qlPared)":"url(#qlFondo)")+'"/>';
   if(o.fondo==="cargado"){
-    s+='<rect x="6" y="10" width="26" height="20" rx="2" fill="#C98F5B"/><rect x="9" y="13" width="20" height="14" fill="#8FC1D9"/>'+
-       '<rect x="74" y="16" width="22" height="28" rx="2" fill="#7A5C3E"/><rect x="77" y="19" width="16" height="22" fill="#F2C94C"/>'+
-       '<path d="M88 128V92" stroke="#5A7D3A" stroke-width="3"/><ellipse cx="82" cy="92" rx="9" ry="5" fill="#6FA14A"/><ellipse cx="94" cy="98" rx="8" ry="4.5" fill="#6FA14A"/>'+
-       '<rect x="0" y="100" width="104" height="4" fill="#CDBA9C"/>';
+    s+='<rect x="6" y="12" width="30" height="24" rx="2" fill="#B5793F"/><rect x="9.5" y="15.5" width="23" height="17" fill="#7FB7D6"/><path d="M9.5 32.5l7-8 5 5 4-3 7 6z" fill="#5E9C4A"/>'+
+       '<rect x="88" y="10" width="26" height="34" rx="2" fill="#5B3F2B"/><rect x="91" y="13" width="20" height="28" fill="#F2C94C"/><circle cx="101" cy="24" r="5" fill="#E8705A"/>'+
+       '<rect x="0" y="116" width="120" height="5" fill="#C7A983"/>'+
+       '<path d="M104 150v-34" stroke="#4F7A33" stroke-width="3"/><ellipse cx="97" cy="112" rx="11" ry="5.5" fill="#6FA94A" transform="rotate(-20 97 112)"/><ellipse cx="111" cy="106" rx="10" ry="5" fill="#82BD58" transform="rotate(25 111 106)"/><ellipse cx="102" cy="100" rx="8" ry="4.5" fill="#6FA94A" transform="rotate(-60 102 100)"/>';
   }
-  s+='<g'+(o.cerca?' transform="translate(52 66) scale(1.75) translate(-52 -60)"':'')+'>';
-  s+='<path d="M14 130c3-26 18-38 38-38s35 12 38 38z" fill="'+ropa+'"/><rect x="45" y="76" width="14" height="18" fill="'+piel+'"/>';
-  s+='<g'+(o.giro?' transform="rotate('+o.giro+' 52 84)"':'')+'>';
-  const dx=o.lado?6:0; // cara girada: rasgos desplazados
-  s+='<ellipse cx="52" cy="58" rx="20" ry="24" fill="'+piel+'"/>';
-  s+='<ellipse cx="'+(31+dx*.3)+'" cy="60" rx="3.5" ry="6" fill="'+piel+'"/>'+(o.lado?'':'<ellipse cx="73" cy="60" rx="3.5" ry="6" fill="'+piel+'"/>');
-  s+='<path d="M31 54c-2-18 9-28 21-28s23 9 21 28c-3-9-9-14-21-14s-18 5-21 14z" fill="'+pelo+'"/>';
-  s+='<circle cx="'+(44+dx)+'" cy="58" r="2.3" fill="#2A2A2A"/><circle cx="'+(60+dx)+'" cy="58" r="2.3" fill="#2A2A2A"/>';
-  s+='<path d="M'+(48+dx)+' 53q-4-2-7 0M'+(64+dx)+' 53q-4-2-7 0" stroke="'+pelo+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  s+='<g'+(o.cerca?' transform="translate(60 72) scale(1.85) translate(-60 -66)"':'')+'>';
+  // cuerpo: pijama de celador con camiseta blanca
+  s+='<path d="M6 152c3-30 25-46 54-46s51 16 54 46z" fill="'+ropa+'"/>'+
+     '<path d="M47 106l13 22 13-22z" fill="#fff"/><path d="M44 104l16 26 16-26" fill="none" stroke="#178276" stroke-width="3.2" stroke-linejoin="round"/>'+
+     '<rect x="50" y="90" width="20" height="20" rx="4" fill="'+piel+'"/><ellipse cx="60" cy="93" rx="11" ry="4" fill="'+pielS+'" opacity=".7"/>';
+  s+='<g'+(o.giro?' transform="rotate('+o.giro+' 60 98)"':'')+'>';
+  const dx=o.lado?7:0;
+  // orejas y cara redondita
+  s+=(o.lado?'':'<ellipse cx="87" cy="69" rx="5.5" ry="8.5" fill="'+pielS+'"/>')+'<ellipse cx="'+(33+dx*.4)+'" cy="69" rx="5.5" ry="8.5" fill="'+pielS+'"/>';
+  s+='<ellipse cx="60" cy="67" rx="28.5" ry="29.5" fill="url(#qlPiel)"/>';
+  // pelo castaño con tupé
+  s+='<path d="M32.5 64c-3-23 9-38 28-38s31 13 27.5 37c-2-8-5-13-9-15-13 4-27 3-38-2-4 4-6.5 10-8.5 18z" fill="'+pelo+'"/>'+
+     '<path d="M37 45c3-15 21-24 37-17 9 4 13 12 12 20-6-9-17-13-29-11-8-5-15-2-20 8z" fill="'+peloO+'"/>'+
+     '<path d="M44 36c8-7 22-8 31-2" stroke="#9A5E39" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>';
+  // cejas, ojos, nariz, mofletes
+  s+='<path d="M'+(43+dx)+' 57q7-4.5 13-1M'+(64+dx)+' 56q6-3.5 13 1" stroke="'+peloO+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  s+='<ellipse cx="'+(50+dx)+'" cy="65" rx="2.7" ry="3.2" fill="#2A1C14"/><ellipse cx="'+(70+dx)+'" cy="65" rx="2.7" ry="3.2" fill="#2A1C14"/>'+
+     '<circle cx="'+(51+dx)+'" cy="64" r=".9" fill="#fff"/><circle cx="'+(71+dx)+'" cy="64" r=".9" fill="#fff"/>';
+  s+='<path d="M'+(60+dx)+' 67q-3.5 8 1.5 9" stroke="#D08B6A" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  s+='<circle cx="'+(43+dx*.8)+'" cy="78" r="6.5" fill="#F39A86" opacity=".35"/><circle cx="'+(77+dx*.4)+'" cy="78" r="6.5" fill="#F39A86" opacity=".35"/>';
   s+=o.boca==="abierta"
-    ? '<path d="M'+(42+dx)+' 69q10 13 20 0z" fill="#7A2E2E"/><path d="M'+(43.5+dx)+' 69.5h17q-1 3-2 3.5h-13q-1-.5-2-3.5z" fill="#fff"/>'
-    : '<path d="M'+(46+dx)+' 71q6 1.5 12 0" stroke="#9A5A4A" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  if(o.gafas) s+='<g fill="none" stroke="#1F2328" stroke-width="2.2"><circle cx="'+(44+dx)+'" cy="58" r="7"/><circle cx="'+(60+dx)+'" cy="58" r="7"/><path d="M'+(51+dx)+' 57h2M'+(37+dx)+' 57l-6-2M'+(67+dx)+' 57l6-2"/></g><g fill="#fff" opacity=".5"><circle cx="'+(42+dx)+'" cy="55" r="2"/><circle cx="'+(58+dx)+'" cy="55" r="2"/></g>';
-  if(o.gorra) s+='<path d="M30 44c0-14 10-21 22-21s22 7 22 21z" fill="#E07A5F"/><path d="M28 44h50q8 0 10 4H28z" fill="#C4614A"/><circle cx="52" cy="23" r="2.5" fill="#C4614A"/>';
-  if(o.sombra) s+='<path d="M52 34a20 24 0 0 1 0 48z" fill="#1F2328" opacity=".42"/><ellipse cx="73" cy="60" rx="3.5" ry="6" fill="#1F2328" opacity=".42"/>';
+    ? '<path d="M'+(47+dx)+' 81q13 18 26 0z" fill="#8E3B36"/><path d="M'+(49+dx)+' 81.6h22q-1.2 3.4-3 4.6h-16q-1.8-1.2-3-4.6z" fill="#fff"/><path d="M'+(54+dx)+' 91q6 3 12 0" fill="#E57373" opacity=".8"/>'
+    : '<path d="M'+(53+dx)+' 85q7 2.6 14 0" stroke="#A55444" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  if(o.gafas) s+='<g fill="#fff" fill-opacity=".18" stroke="#1B1B1B" stroke-width="3.2"><rect x="'+(39+dx)+'" y="58" width="19" height="13" rx="3.5"/><rect x="'+(62+dx)+'" y="58" width="19" height="13" rx="3.5"/></g><path d="M'+(58+dx)+' 63h4M'+(39+dx)+' 62l-6-2M'+(81+dx)+' 62l6-2" stroke="#1B1B1B" stroke-width="3" stroke-linecap="round"/><path d="M'+(42+dx)+' 61l4-2M'+(65+dx)+' 61l4-2" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>';
+  if(o.gorra) s+='<path d="M32 52c0-18 12-28 28-28s28 10 28 28z" fill="#E8705A"/><path d="M30 52h60q11 0 13 6H30z" fill="#C4513D"/><path d="M60 24v28" stroke="#C4513D" stroke-width="1.6" opacity=".6"/><circle cx="60" cy="24.5" r="3" fill="#C4513D"/>';
+  if(o.sombra) s+='<path d="M60 38a27.5 29 0 0 1 0 58z" fill="#1A1F24" opacity=".45"/><ellipse cx="87" cy="69" rx="5.5" ry="8.5" fill="#1A1F24" opacity=".45"/>';
   s+='</g></g>';
-  if(o.oscura) s+='<rect width="104" height="128" fill="#0C1A24" opacity=".38"/>';
-  if(o.cerca) s+='<path d="M8 8h14M8 8v14M96 8H82M96 8v14" stroke="#B42318" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  if(o.oscura) s+='<rect width="120" height="150" fill="#0C1A24" opacity=".36"/>';
+  if(o.cerca) s+='<path d="M9 9h15M9 9v15M111 9H96M111 9v15" stroke="#E5484D" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  if(o.guias) s+='<path d="M10 22V10h12M110 22V10H98M10 128v12h12M110 128v12H98" stroke="#13A4AA" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>';
   return s+'</svg>';
 }
 const FICHAS=[
@@ -278,7 +296,7 @@ const FICHAS=[
 function fichas(){
   return '<div class="fichas">'+FICHAS.map((f,i)=>
     '<div class="ficha"><div class="par">'+
-      '<figure class="bien">'+retrato(f.bien)+'<figcaption><i>✓</i>Así sí</figcaption></figure>'+
+      '<figure class="bien">'+retrato(Object.assign({guias:true},f.bien))+'<figcaption><i>✓</i>Así sí</figcaption></figure>'+
       '<figure class="mal">'+retrato(f.mal)+'<figcaption><i>✕</i>Así no</figcaption></figure>'+
     '</div><div class="n"><em>'+(i+1)+'</em><b>'+esc(f.t)+'</b></div><span class="t">'+esc(f.d)+'</span></div>').join("")+'</div>'+
     '<div class="desliza">Desliza para ver los '+FICHAS.length+' consejos →</div>';
