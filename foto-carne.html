@@ -285,7 +285,7 @@ const FICHAS=[
   {t:"Gafas de vista sí, de sol no",d:"Si siempre llevas gafas graduadas, déjatelas puestas: cristales transparentes, sin reflejos y con los ojos bien visibles. Fuera gafas de sol, gorras y diademas.",bien:{},mal:{gafas:"sol",gorra:true}},
   {t:"Cabeza recta y de frente",d:"Mira directo a la cámara, sin inclinar ni girar la cabeza.",bien:{},mal:{giro:-13}},
   {t:"Ni muy cerca ni muy lejos",d:"Que se vea la cabeza entera con un poco de hueco por arriba y hasta los hombros.",bien:{},mal:{cerca:true}},
-  {t:"Gesto neutro",d:"Boca cerrada y cara relajada. Nada de sonreír enseñando los dientes.",bien:{},mal:{boca:"abierta"}}
+  {t:"Boca cerrada",d:"Cara relajada. Como mucho una sonrisa muy suave con la boca cerrada: si se ven los dientes, la rechazan.",bien:{},mal:{boca:"abierta"}}
 ];
 function fichas(){
   return '<div class="fichas">'+FICHAS.map((f,i)=>
