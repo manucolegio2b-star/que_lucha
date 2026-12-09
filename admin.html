@@ -80,6 +80,14 @@ canvas#prev{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 
 .warn{display:flex;gap:10px;background:#FFF1CC;color:#7A4B00;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}
 .zoom{position:fixed;inset:0;background:rgba(17,24,39,.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.comp{position:fixed;inset:0;background:#111827;z-index:60;display:flex;flex-direction:column;gap:10px;padding:12px}
+.comp .cab{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-weight:700}
+.comp .cab button{height:40px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#111827;font-weight:700;font-size:15px;cursor:pointer}
+.comp .fila{flex:1;min-height:0;display:flex;gap:12px}
+.comp figure{flex:1;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.comp .marco{flex:1;min-height:0;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#2B3442 0 25%,#232B37 0 50%) 0 0/20px 20px}
+.comp .marco img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.comp figcaption{color:#E5E7EB;font-size:14px;font-weight:600;text-align:center}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70}
 @media(max-width:560px){nav{flex-wrap:wrap;gap:2px;width:100%;justify-content:space-between}nav a,nav button{padding:0 9px}}
 @media(max-width:900px){.cols,.big{grid-template-columns:minmax(0,1fr)}.cols>*,.big>*{min-width:0}main,.bar>div{padding-left:16px;padding-right:16px}}
@@ -557,7 +565,7 @@ function pintarFicha(num){
      (TXD[p.modelo].ventana&&d.foto?'<section class="card"><h2>Foto del cliente</h2><div class="kv"><span>Foto en</span><span>'+(d.foto.bn?"Blanco y negro":"Color")+'</span></div><div class="kv"><span>Color del marco</span><span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+esc(d.foto.marco||"#111")+'"></span>'+esc(((TXD[p.modelo].ventana.colores.find(c=>c[1]===d.foto.marco))||[d.foto.marco])[0])+'</span></div><div class="kv"><span>Calidad</span><span>'+esc(String(d.foto.ppp||"?"))+' ppp</span></div></section>':'')+'<section class="card"><h2>Textos del cliente</h2>'+TXD[p.modelo].campos.map(c=>'<div class="kv" style="align-items:flex-start"><span>'+esc(c.etiqueta)+(c.formas?'<br><span class="sm">Forma: '+esc((QLTextos.FORMAS[(d.formas||{})[c.id]]||QLTextos.FORMAS.recto).n)+'</span>':'')+'</span><span style="white-space:pre-line;text-align:right">'+(esc((d.textos||{})[c.id])||'<i class="sm">(vacío)</i>')+'</span></div>').join("")+'</section>':
    (esTienda(p)?tiendaPedido(p):'<section class="card"><h2>Pedido</h2><div class="kv"><span>Calendario</span><span>'+(pr.n||"")+' · '+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>'+(p.producto==="12hojas"?"Colores":"Diseño")+'</span><span>'+esc(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+'</span></div><div class="kv"><span>Año</span><span>'+p.anio+' (12 meses)</span></div><div class="kv"><span>Fotos</span><span>'+nFotos(p)+'</span></div><div class="kv"><span>Papel y tamaño</span><span>'+esc(pr.tam||"")+'</span></div><div class="kv"><span>Precio</span><span>'+esc(pr.precio||"")+'</span></div></section>')))+
    (d.montaje?'<section class="card"><h2>Montaje que aprobó el cliente</h2><img id="montaje" alt="Montaje" style="width:260px;max-width:100%;border-radius:6px;box-shadow:0 4px 14px rgba(17,24,39,.2);cursor:zoom-in;background:#E5E8ED;min-height:200px"><p class="sm">Vista de referencia a poca resolución. El archivo de imprimir se genera abajo, a la derecha.</p></section>':"")+
-   (esTexto(p)?'':'<section class="card"><h2>Fotos recibidas</h2>'+(fotosHTML||'<div class="sm">Sin fotos.</div>')+'</section>')+'</div>'+
+   (esTexto(p)?'':'<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Fotos recibidas</h2>'+((p.fotos||[]).length>1?'<button class="b" id="comparar" disabled>Comparar lado a lado</button>':'')+'</div>'+(fotosHTML||'<div class="sm">Sin fotos.</div>')+'</section>')+'</div>'+
    '<div class="col"><section class="card"><h2>Pago</h2><div class="kv"><span>'+(p.pagado?"Pagado":"Sin pagar")+'</span><span>'+esc(precioDe(p))+'</span></div><button class="b full" id="pago" style="margin-top:10px">'+(p.pagado?"Marcar como sin pagar":"Marcar como pagado")+'</button></section>'+
    '<section class="card"><h2>Situación</h2><ol class="steps">'+["Pedido recibido",esTexto(p)?"Revisado":"Fotos revisadas","Impreso","Entregado"].map((l,i)=>{ const hecho=i===0||idx>=i; return '<li class="'+(i===0||idx>=i?"done":"")+'"><span class="m">'+(hecho?"✓":i+1)+'</span><span>'+l+'</span></li>'; }).join("")+'</ol>'+
    (SIGUIENTE[p.situacion]?'<button class="b pri" id="sig" style="margin-bottom:8px">'+(esTexto(p)&&p.situacion==="rev"?"Marcar como revisado":SIGUIENTE[p.situacion])+'</button>':'')+(idx>0?'<button class="b full" id="atras">Un paso atrás</button>':'')+(d.fotos_borradas?'<p class="sm" style="margin:10px 0 0">Fotos borradas el '+fecha(d.fotos_borradas)+'.</p>':((p.fotos||[]).length?'<button class="b full" id="borrarfotos" style="margin-top:8px">Borrar las fotos del cliente</button>':''))+'</section>'+
@@ -579,7 +587,19 @@ function pintarFicha(num){
     root.querySelectorAll("img[data-ruta]").forEach(im=>{ im.src=us[rutas.indexOf(im.dataset.ruta)]; im.onclick=()=>zoom(im.src); });
     const m=$("#montaje"); if(m){ m.src=us[rutas.indexOf(d.montaje)]; m.onclick=()=>zoom(m.src); }
     root.querySelectorAll("[data-abrir]").forEach(a=>a.onclick=e=>{ e.preventDefault(); window.open(us[rutas.indexOf(a.dataset.abrir)],"_blank"); });
+    const cmp=$("#comparar"); if(cmp){ cmp.disabled=false; cmp.onclick=()=>comparar((p.fotos||[]).map((f,i)=>({src:us[rutas.indexOf(f)],t:etq[i]||("Foto "+(i+1))}))); }
   }).catch(e=>aviso("No se pudieron cargar las fotos: "+e.message));
+}
+// Ver todas las fotos del pedido a la vez, una al lado de otra (p. ej. foto de carné recortada y original)
+function comparar(fotos){
+  const z=document.createElement("div"); z.className="comp";
+  z.innerHTML='<div class="cab"><span>Comparar fotos</span><button type="button">Cerrar ✕</button></div><div class="fila">'+
+    fotos.map(f=>'<figure><div class="marco"><img src="'+esc(f.src)+'" alt="'+esc(f.t)+'"></div><figcaption>'+esc(f.t)+'</figcaption></figure>').join("")+'</div>';
+  const cerrar=()=>{ z.remove(); document.removeEventListener("keydown",tecla); };
+  const tecla=e=>{ if(e.key==="Escape") cerrar(); };
+  z.querySelector(".cab button").onclick=cerrar;
+  document.addEventListener("keydown",tecla);
+  document.body.appendChild(z);
 }
 function zoom(src){ const z=document.createElement("div"); z.className="zoom"; z.innerHTML='<img src="'+src+'" alt="">'; z.onclick=()=>z.remove(); document.body.appendChild(z); }
 
