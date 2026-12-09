@@ -492,6 +492,7 @@ function validar(){
   if(d.nombre.length<2) S.E.nombre="Escribe tu nombre.";
   const tel=d.movil.replace(/[\s.\-()]/g,"").replace(/^(\+34|0034)/,"");
   if(!/^[6-9]\d{8}$/.test(tel)) S.E.movil="Escribe un móvil de 9 cifras.";
+  else d.movil=tel; // se guarda solo con sus 9 cifras, como en el resto de pedidos
   if(Object.keys(S.E).length) S.aviso="Revisa los datos marcados en rojo.";
   return !Object.keys(S.E).length;
 }
@@ -500,6 +501,8 @@ function aBlob(cv,calidad){ return new Promise(ok=>cv.toBlob(b=>ok(b),"image/jpe
 // por si Manuel tiene que recortarlo a mano. Al pasar por el lienzo se quitan los datos ocultos de la
 // foto (ubicación GPS, modelo del móvil...) y queda bien girada.
 function originalCompleto(cv){ return aBlob(cv,1); }
+// Cómo se resume en el pedido cada control que no se ha superado
+const AVISO_CORTO={"Rostro único":"no hay una sola cara","Rostro completo":"falta hueco alrededor de la cabeza","Mirada de frente":"no mira de frente","Cabeza recta":"cabeza ladeada","Luz adecuada":"luz mala","Contraste suficiente":"poco contraste","Nitidez":"poco nítida","Resolución suficiente":"poca resolución","Fondo blanco":"fondo sin limpiar","Comprobación automática":"sin comprobar (sin conexión)"};
 let envio=null;
 async function enviar(){
   ["nombre","movil"].forEach(k=>{ const el=$("#d_"+k); if(el) S.datos[k]=el.value; });
@@ -528,7 +531,7 @@ async function enviar(){
     const d=S.datos;
     const respuestas=[
       {etiqueta:"Modalidad",tipo:"opcion",valor:S.modo==="impresas"?"Digital + 8 copias impresas":"Solo archivo digital"},
-      {etiqueta:"Comprobación automática",tipo:"texto",valor:(()=>{ const malos=(r.checks||[]).filter(c=>!c.ok).map(c=>c.nombre); return malos.length?("Avisos: "+malos.join(", ")):"Todos los controles superados"; })()},
+      {etiqueta:"Comprobación automática",tipo:"texto",valor:(()=>{ const malos=(r.checks||[]).filter(c=>!c.ok).map(c=>AVISO_CORTO[c.nombre]||c.nombre.toLowerCase()); return malos.length?("Avisos: "+malos.join(", ")):"Todos los controles superados"; })()},
       {etiqueta:"Resolución",tipo:"texto",valor:r.ppp?(r.ppp+" ppp"):"No calculada"}
     ];
     const fotos=r.original?[rutaProcesada,rutaOriginal]:[rutaProcesada];
