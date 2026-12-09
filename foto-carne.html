@@ -75,25 +75,25 @@ h2{margin:0;font-size:18px;color:#0C2B4B}
 .ficha figure svg{width:100%;height:auto;display:block;overflow:hidden;border-radius:12px;box-shadow:0 2px 6px rgba(12,43,75,.10)}
 .ficha figure.mal svg{outline:3px solid #FFB4A9;outline-offset:-3px}
 .ficha figure.bien svg{outline:3px solid #8FDDB4;outline-offset:-3px}
-.ficha figcaption{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:800;padding:4px 10px 4px 5px;border-radius:999px;background:#1B9A5A;color:#fff;box-shadow:0 3px 8px rgba(27,154,90,.35)}
+.ficha figcaption{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:800;padding:5px 12px 5px 6px;border-radius:999px;background:#1B9A5A;color:#fff;box-shadow:0 3px 8px rgba(27,154,90,.35)}
 .ficha figure.mal figcaption{background:#E5484D;box-shadow:0 3px 8px rgba(229,72,77,.35)}
-.ficha figcaption i{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.25);font-style:normal;font-size:10.5px;display:flex;align-items:center;justify-content:center}
-.ficha .n{display:flex;align-items:center;gap:10px;margin-top:8px;padding:0 4px}
-.ficha .n em{flex:none;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#13A4AA,#0B7C82);color:#fff;font-style:normal;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(19,164,170,.35)}
-.ficha b{font-size:15.5px;color:#0C2B4B;letter-spacing:-.2px}
-.ficha span.t{font-size:13.2px;color:#5B6472;line-height:1.45;padding:0 4px}
+.ficha figcaption i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ficha .n{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 4px}
+.ficha .n em{flex:none;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#13A4AA,#0B7C82);color:#fff;font-style:normal;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(19,164,170,.35)}
+.ficha b{font-size:18px;line-height:1.2;color:#0C2B4B;letter-spacing:-.2px}
+.ficha span.t{font-size:15px;color:#4B5563;line-height:1.5;padding:0 4px}
 @media(max-width:819px){
   .fichas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;gap:12px;margin:0 -20px;padding:6px 20px 14px;scrollbar-width:none}
   .fichas::-webkit-scrollbar{display:none}
   .ficha{flex:0 0 80%;max-width:310px;scroll-snap-align:start}
 }
 @media(min-width:820px){ .fichas{grid-template-columns:repeat(3,1fr)} }
-@media(min-width:1000px){ .fichas{grid-template-columns:repeat(4,1fr)} }
+@media(min-width:820px){ .ficha.listo{grid-column:span 2;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center;column-gap:18px;padding:26px 30px} .ficha.listo .grande{font-size:46px} .ficha.listo>div{flex:1;min-width:220px} }
 .ficha.listo{background:linear-gradient(150deg,#13A4AA,#0B6F74);justify-content:center;align-items:flex-start;padding:24px 20px;gap:10px}
 .ficha.listo:hover{transform:none}
 .ficha.listo .grande{font-size:34px;line-height:1}
-.ficha.listo b{color:#fff;font-size:20px}
-.ficha.listo span.t{color:#DDF5F4;padding:0;font-size:14px}
+.ficha.listo b{color:#fff;font-size:23px}
+.ficha.listo span.t{color:#DDF5F4;padding:0;font-size:15.5px}
 .ficha.listo .btn{flex:none;height:46px;padding:0 18px;background:#fff;color:#0B7C82;margin-top:6px;box-shadow:0 6px 14px rgba(0,0,0,.15)}
 .desliza{font-size:12.5px;color:#6B7280;display:flex;align-items:center;gap:6px}
 @media(min-width:820px){ .desliza{display:none} }
@@ -249,7 +249,7 @@ const ILUS='<svg viewBox="0 0 440 400" role="img" aria-label="Foto de carné con
 // retrato(o): o.fondo ("liso"|"cargado"), o.sombra, o.oscura, o.gafas, o.gorra, o.giro (grados), o.cerca, o.boca ("neutra"|"abierta"), o.lado
 // El personaje del logo (img/fotocarne/personaje.webp, 520×533, fondo transparente).
 // Sobre la imagen se dibujan los fallos de cada "así no". Coordenadas de los retoques = píxeles de esa imagen.
-const PERSONAJE="img/fotocarne/personaje.webp", PERSONAJE_BLANCO="img/fotocarne/personaje_blanco.webp";
+const PERSONAJE="img/fotocarne/personaje.webp", PERSONAJE_BLANCO="img/fotocarne/personaje_blanco.webp", PERSONAJE_SELFIE="img/fotocarne/personaje_selfie.webp";
 function retrato(o){
   o=o||{};
   const K=520/120; // las decoraciones de fondo están pensadas en 120×150
@@ -267,6 +267,7 @@ function retrato(o){
        '<path d="M108 150v-40" stroke="#4F7A33" stroke-width="3"/><ellipse cx="101" cy="106" rx="11" ry="5.5" fill="#6FA94A" transform="rotate(-20 101 106)"/><ellipse cx="115" cy="100" rx="10" ry="5" fill="#82BD58" transform="rotate(25 115 100)"/><ellipse cx="106" cy="94" rx="8" ry="4.5" fill="#6FA94A" transform="rotate(-60 106 94)"/></g>';
   }
   // Encuadre normal: la cabeza ocupa algo más de la mitad del alto, como en una foto de carné
+  if(o.selfie) return s+'<image href="'+PERSONAJE_SELFIE+'" x="0" y="0" width="520" height="650"/></svg>';
   const encuadre=o.cerca?"translate(260 345) scale(2.25) translate(-260 -185)":o.selfie?"translate(270 330) rotate(6) scale(1.75,1.62) translate(-262 -215)":"translate(-60 40) scale(1.2308)";
   s+='<g transform="'+encuadre+'"><g'+(o.giro?' transform="rotate('+o.giro+' 260 330)"':'')+'>';
   s+='<image href="'+(o.ropa==="blanca"?PERSONAJE_BLANCO:PERSONAJE)+'" x="0" y="0" width="520" height="533"/>';
@@ -283,7 +284,7 @@ function retrato(o){
      '<path d="M112 112h290q46 0 58 20H112z" fill="#C4513D" stroke="#3B1A12" stroke-width="4" stroke-linejoin="round"/>'+
      '<path d="M258 4v106M190 20q-14 40-12 92M326 20q14 40 12 92" stroke="#C4513D" stroke-width="4" fill="none"/><circle cx="258" cy="6" r="10" fill="#C4513D" stroke="#3B1A12" stroke-width="3"/>';
   s+='</g></g>';
-  if(o.trasera) s+='<g transform="translate(80 30)"><rect width="360" height="62" rx="31" fill="#0B7C82" opacity=".92"/><text x="180" y="42" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="28" font-weight="800" fill="#fff">📷 Cámara trasera</text></g>';
+  if(o.trasera) s+='<g transform="translate(40 26)"><rect width="440" height="80" rx="40" fill="#0B7C82" opacity=".94"/><text x="220" y="54" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="40" font-weight="800" fill="#fff">📷 Cámara trasera</text></g>';
   if(o.selfie) s+='<g transform="translate(150 30)"><rect width="220" height="62" rx="31" fill="#0C2B4B" opacity=".88"/><text x="110" y="42" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="30" font-weight="800" fill="#fff">🤳 Selfie</text></g>';
   s+='<g transform="scale('+K+')">';
   if(o.oscura) s+='<rect width="120" height="150" fill="#0C1A24" opacity=".2"/>';
@@ -306,7 +307,7 @@ function fichas(){
       '<figure class="bien">'+retrato(Object.assign({guias:true},f.bien))+'<figcaption><i>✓</i>Así sí</figcaption></figure>'+
       '<figure class="mal">'+retrato(f.mal)+'<figcaption><i>✕</i>Así no</figcaption></figure>'+
     '</div><div class="n"><em>'+(i+1)+'</em><b>'+esc(f.t)+'</b></div><span class="t">'+esc(f.d)+'</span></div>').join("")+
-    '<div class="ficha listo"><span class="grande">📸</span><b>¿Todo listo?</b><span class="t">Con estos '+FICHAS.length+' puntos es mucho más fácil que salga bien a la primera.</span><button type="button" class="btn" data-listo>Ir a la cámara '+FLECHA+'</button></div>'+
+    '<div class="ficha listo"><span class="grande">📸</span><div style="display:flex;flex-direction:column;gap:6px"><b>¿Todo listo?</b><span class="t">Con estos '+FICHAS.length+' puntos es mucho más fácil que salga bien a la primera.</span></div><button type="button" class="btn" data-listo>Ir a la cámara '+FLECHA+'</button></div>'+
     '</div>'+
     '<div class="desliza">Desliza para ver los '+FICHAS.length+' consejos →</div>';
 }
