@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarjeta regalo · ¡Qué lucha!!</title>
+<meta name="theme-color" content="#F4F6F8">
+<link rel="icon" type="image/png" href="logo/icono.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F4F6F8;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:520px;margin:0 auto;padding:22px 20px 32px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.5px}
+.sub{margin:0;font-size:16px;line-height:1.45;color:#5B6472}
+.card{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(17,24,39,.06)}
+label{font-size:15px;font-weight:700}
+input{height:58px;border:2px solid #B8C0CC;border-radius:12px;padding:0 14px;font-size:26px;font-weight:800;letter-spacing:4px;text-transform:uppercase;text-align:center;width:100%;color:#0C2B4B;font-family:inherit}
+input.err{border-color:#C0392B;background:#FFF5F4}
+.btn{display:flex;align-items:center;justify-content:center;height:56px;border-radius:14px;background:#13A4AA;color:#fff;font-size:17px;font-weight:700;border:0;width:100%;cursor:pointer;font-family:inherit}
+.btn[disabled]{background:#B8C0CC;cursor:wait}
+.err-msg{color:#B42318;font-size:15px;line-height:1.4;min-height:1em}
+.regalo{font-size:54px;text-align:center;line-height:1}
+.small{font-size:14px;color:#5B6472;line-height:1.45;margin:0}
+.small a{color:#0B7C82;font-weight:700}
+</style>
+</head>
+<body>
+<script src="menu.js?v=3"></script>
+<div id="app">
+  <div class="regalo" aria-hidden="true">🎁</div>
+  <div><h1>Tu calendario de regalo</h1><p class="sub" style="margin-top:6px">Escribe el código que viene en tu tarjeta y empieza a hacer tu Calendario ¡Qué lucha!.</p></div>
+  <form class="card" id="f" novalidate>
+    <label for="c">Código de tu tarjeta</label>
+    <input id="c" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABC-123" aria-describedby="e">
+    <div class="err-msg" id="e" role="alert"></div>
+    <button class="btn" id="ir" type="submit">Usar mi tarjeta</button>
+  </form>
+  <p class="small">¿Dudas? Escríbenos por WhatsApp al <a id="wa" href="#" target="_blank" rel="noopener">684 712 841</a> (no se admiten llamadas).</p>
+</div>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script>
+<script>
+(function(){
+  var C=window.CONFIG||{}, f=document.getElementById("f"), inp=document.getElementById("c"), e=document.getElementById("e"), btn=document.getElementById("ir");
+  if(C.WHATSAPP) document.getElementById("wa").href="https://wa.me/"+C.WHATSAPP;
+  var MSG={no:"Ese código no existe. Revísalo en tu tarjeta (no se confunden el 0 con la O ni el 1 con la I: no se usan).",usado:"Ese código ya se ha usado.",caducado:"Esa tarjeta ha caducado.",error:"No hemos podido comprobarlo. Revisa tu conexión e inténtalo otra vez."};
+  var limpio=function(t){ return String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,""); };
+  function comprobar(cod){
+    e.textContent=""; inp.classList.remove("err");
+    if(cod.length<4){ e.textContent="Escribe el código de tu tarjeta."; inp.classList.add("err"); inp.focus(); return; }
+    btn.disabled=true; btn.textContent="Comprobando…";
+    fetch(C.SUPABASE_URL+"/rest/v1/rpc/comprobar_regalo",{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_codigo:cod})})
+      .then(function(r){ return r.ok?r.json():"error"; }).catch(function(){ return "error"; })
+      .then(function(x){
+        if(x==="ok"){ location.replace("pedir.html?p=quelucha&regalo="+encodeURIComponent(cod)); return; }
+        btn.disabled=false; btn.textContent="Usar mi tarjeta";
+        e.textContent=MSG[x]||MSG.error; inp.classList.add("err");
+      });
+  }
+  f.addEventListener("submit",function(ev){ ev.preventDefault(); comprobar(limpio(inp.value)); });
+  inp.addEventListener("input",function(){ inp.classList.remove("err"); e.textContent=""; });
+  // Desde el QR: regalo?c=CODIGO -> se comprueba y se va directo al calendario
+  var q=limpio(new URLSearchParams(location.search).get("c"));
+  if(q){ inp.value=q.replace(/^(.{3})(.{3})$/,"$1-$2"); comprobar(q); }
+})();
+</script>
+</body>
+</html>

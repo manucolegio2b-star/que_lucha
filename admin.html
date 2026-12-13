@@ -114,6 +114,8 @@ canvas#prev{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 
 <script src="textos.js?v=14"></script>
 <script src="calendario12.js"></script>
 <script src="fotocojin.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="tarjetas.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -131,7 +133,7 @@ const MODELOS={raton:"Ratón",nido:"Nido",conejo:"Conejo",colores:"Colores",mode
 // Cojín con tus fotos (fotocojin.js)
 const FC=window.QLFotoCojin;
 const esFoto=p=>p.producto==="cojin"&&!!(p.datos&&p.datos.cojin_fotos);
-const precioDe=p=>esFoto(p)?(FC&&FC.PRECIO||"Precio por decidir"):((PRODUCTOS[p.producto]||{}).precio||"");
+const precioDe=p=>(p.datos&&p.datos.regalo)?"🎁 Regalo · tarjeta "+p.datos.regalo+" (0 €)":esFoto(p)?(FC&&FC.PRECIO||"Precio por decidir"):((PRODUCTOS[p.producto]||{}).precio||"");
 Object.values((window.QLTextos&&QLTextos.DISENOS)||{}).forEach(d=>{ MODELOS[d.id]=d.corto; });
 ((window.QLCal12&&QLCal12.PALETAS)||[]).forEach(v=>{ MODELOS[v.id]=v.nombre; }); // colores del calendario de 12 hojas
 const SIT={rev:["Por revisar fotos","#FFF1CC","#7A4B00"],listo:["Listo para imprimir","#E3EAFD","#1E3FA8"],imp:["Impreso","#EDE7FB","#4C2A9A"],ent:["Entregado","#DDF3E6","#14532D"]};
@@ -245,7 +247,7 @@ function aviso(t){ const d=document.createElement("div"); d.className="toast"; d
 const fecha=s=>new Date(s).toLocaleDateString("es-ES");
 const detalle=p=>(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+(p.anio?" · "+p.anio:"");
 const pill=(bg,fg,t)=>'<span class="pill" style="background:'+bg+';color:'+fg+'">'+t+'</span>';
-const pPago=p=>p.pagado?pill("#DDF3E6","#14532D","Pagado"):pill("#FFF1CC","#7A4B00","Sin pagar");
+const pPago=p=>(p.datos&&p.datos.regalo)?pill("#FFF1CC","#7A4B00","🎁 Regalo"):(p.pagado?pill("#DDF3E6","#14532D","Pagado"):pill("#FFF1CC","#7A4B00","Sin pagar"));
 const pSit=p=>{ if(p.anulado) return pill("#E5E7EB","#374151","Anulado"); const s=SIT[p.situacion]||SIT.rev; return pill(s[1],s[2],(esTexto(p)&&p.situacion==="rev")?"Por revisar":s[0]); };
 const nFotos=p=>(p.datos&&p.datos.n_fotos)||(p.fotos||[]).length;
 const DIAS_ESTANCADO=3;
@@ -267,7 +269,7 @@ const cabSel=cab.replace('class="tr th">','class="tr th sel"><span class="ck"><i
 // ---------- Estructura ----------
 function barra(ruta){
   return '<div class="bar"><div><div class="brand"><img src="logo/hexagono.png" alt="" style="height:40px;width:auto"><img src="logo/rotulo.png" alt="¡Qué lucha!!" style="height:34px;width:auto"><div><span>Panel de pedidos</span></div></div>'+
-   '<nav><a href="#/" class="'+(ruta!=="buscar"&&ruta!=="ajustes"&&ruta!=="lista"?"on":"")+'">Pedidos</a><a href="#/buscar" class="'+(ruta==="buscar"?"on":"")+'">Buscar</a><a href="#/lista" class="'+(ruta==="lista"?"on":"")+'">Lista'+(porAnadir()?' <span class="pill" style="background:#FFF1CC;color:#7A4B00;margin-left:6px;padding:2px 8px">'+porAnadir()+'</span>':'')+'</a><a href="#/ajustes" class="'+(ruta==="ajustes"?"on":"")+'">Ajustes</a><button id="salir" type="button">Salir</button></nav></div></div>';
+   '<nav><a href="#/" class="'+(ruta!=="buscar"&&ruta!=="ajustes"&&ruta!=="lista"&&ruta!=="regalos"?"on":"")+'">Pedidos</a><a href="#/buscar" class="'+(ruta==="buscar"?"on":"")+'">Buscar</a><a href="#/lista" class="'+(ruta==="lista"?"on":"")+'">Lista'+(porAnadir()?' <span class="pill" style="background:#FFF1CC;color:#7A4B00;margin-left:6px;padding:2px 8px">'+porAnadir()+'</span>':'')+'</a><a href="#/regalos" class="'+(ruta==="regalos"?"on":"")+'">🎁 Regalos</a><a href="#/ajustes" class="'+(ruta==="ajustes"?"on":"")+'">Ajustes</a><button id="salir" type="button">Salir</button></nav></div></div>';
 }
 const root=$("#root");
 let vistaGrupo="pend", filtroProd="";
@@ -282,6 +284,7 @@ function pintar(){
   if(R.r==="buscar") return pintarBuscar();
   if(R.r==="ajustes") return pintarAjustes();
   if(R.r==="lista") return pintarApuntados();
+  if(R.r==="regalos") return pintarRegalos();
   return pintarLista();
 }
 function estado(){ return cargando?'<div class="empty">Cargando pedidos…</div>':(errorCarga?'<div class="empty" style="color:#B42318">'+esc(errorCarga)+'<br><br><button class="b" id="reint">Reintentar</button></div>':""); }
@@ -490,6 +493,79 @@ function pintarApuntados(){
   root.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>marcarLista(por(b.dataset.no),false));
   root.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const a=por(b.dataset.del); if(!confirm("¿Borrar a "+a.nombre+" ("+a.codigo+") de la lista? Su código dejará de servir y podrá volver a apuntarse. Sus pedidos no se tocan.")) return;
     try{ await api("/rest/v1/apuntados?codigo=eq."+encodeURIComponent(a.codigo),{method:"DELETE"}); apuntados=apuntados.filter(x=>x!==a); aviso("Borrado."); }catch(e){ aviso("No se pudo borrar: "+e.message); } pintar(); });
+}
+
+// ---------- Tarjetas regalo (Calendario Que Lucha!) ----------
+let regalos=null, errReg="", creandoReg=false;
+async function cargarRegalos(){
+  errReg=""; try{ regalos=await (await api("/rest/v1/regalos?select=*&order=creado.desc&limit=10000")).json(); }catch(e){ regalos=[]; errReg=e.message; }
+}
+function lotesDe(l){ const m=new Map(); l.forEach(r=>{ const k=r.lote||"(sin nombre)"; if(!m.has(k)) m.set(k,[]); m.get(k).push(r); }); return [...m.entries()]; }
+async function pdfTarjetas(lista,modo){
+  await QLTarjeta.cargarFuentes();
+  const caduca=lista[0]&&lista[0].caduca, jpgs=[]; let pxw=0, pxh=0, wc=21, hc=29.7;
+  if(modo==="a4"){
+    for(let i=0;i<lista.length;i+=10){ const cv=QLTarjeta.hojaA4(lista.slice(i,i+10).map(r=>r.codigo),caduca,300); pxw=cv.width; pxh=cv.height; jpgs.push(new Uint8Array(await (await aBlob(cv,"image/jpeg",.95)).arrayBuffer())); cv.width=cv.height=1; }
+  } else {
+    for(const r of lista){ const t=QLTarjeta.suelta(r.codigo,r.caduca,600); pxw=t.cv.width; pxh=t.cv.height; wc=t.wcm; hc=t.hcm; jpgs.push(new Uint8Array(await (await aBlob(t.cv,"image/jpeg",.95)).arrayBuffer())); t.cv.width=t.cv.height=1; }
+  }
+  return pdfVarias(jpgs,pxw,pxh,wc,hc);
+}
+function pintarRegalos(){
+  if(regalos===null){ root.innerHTML=barra("regalos")+'<main><div class="empty">Cargando tarjetas…</div></main>'; enlazarComun(); cargarRegalos().then(()=>{ if(ruta().r==="regalos") pintarRegalos(); }); return; }
+  const numDe=id=>{ const p=pedidos.find(x=>x.id===id); return p?p.numero:null; };
+  const hoy=new Date().toISOString().slice(0,10);
+  root.innerHTML=barra("regalos")+'<main><div><h1>🎁 Tarjetas regalo</h1><p class="sub">Cada tarjeta trae un código para pedir <b>un Calendario Que Lucha! gratis</b>. Cada código sirve <b>una sola vez</b>. El cliente escanea el QR (o entra en quelucha.es/regalo) y no tiene que apuntarse a la lista.</p></div>'+
+   (errReg?'<div class="empty" style="color:#B42318">'+esc(errReg)+'</div>':'')+
+   '<section class="card"><h2>Crear tarjetas nuevas</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">'+
+     '<div><label for="rn">Cuántas</label><input id="rn" type="number" min="1" max="200" value="10" style="width:110px"></div>'+
+     '<div><label for="rc">Válidas hasta</label><input id="rc" type="date" value="2027-01-31" min="'+hoy+'"></div>'+
+     '<div style="flex:1 1 200px"><label for="rl">Nombre del grupo</label><input id="rl" type="text" maxlength="40" value="Navidad 2026" style="width:100%"></div>'+
+     '<button class="b pri" style="width:auto;padding:0 22px" id="rcrear"'+(creandoReg?" disabled":"")+'>'+(creandoReg?"Creando…":"Crear tarjetas")+'</button></div>'+
+     '<p class="sm" style="margin:10px 0 0">Después descarga el PDF del grupo e imprímelo al 100 % (sin «ajustar a página»).</p></section>'+
+   (regalos.length?lotesDe(regalos).map(([lote,l],i)=>{
+     const us=l.filter(r=>r.usado).length, cad=l[0].caduca, libres=l.filter(r=>!r.usado);
+     return '<section class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline"><h2 style="margin:0">'+esc(lote)+'</h2><span class="sm">'+l.length+' tarjetas · <b>'+us+' usadas</b> · '+libres.length+' sin usar'+(cad?' · válidas hasta el '+esc(QLTarjeta.fechaLarga(cad)):'')+'</span></div>'+
+       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">'+
+         '<button class="b pri" style="width:auto;padding:0 18px" data-pdf="a4" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en A4 (10 por hoja)</button>'+
+         '<button class="b" data-pdf="sueltas" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF tarjeta a tarjeta</button>'+
+         (libres.length?'<button class="b" data-borrar="'+i+'" style="color:#B42318">Borrar las no usadas</button>':'')+'</div>'+
+       '<p class="sm" style="margin:0 0 8px">Los PDF llevan solo '+(libres.length===1?'la tarjeta sin usar':'las '+libres.length+' tarjetas sin usar')+'.</p>'+
+       '<div style="display:flex;flex-wrap:wrap;gap:6px">'+l.map(r=>{ const n=r.pedido?numDe(r.pedido):null;
+         return r.usado?'<a href="'+(n?'#/pedido/'+n:'#/regalos')+'" class="pill" style="background:#DDF3E6;color:#14532D;text-decoration:none;font-family:monospace;font-size:13px">✓ '+esc(QLTarjeta.bonito(r.codigo))+(n?' → pedido '+n:'')+'</a>'
+                       :'<span class="pill" style="background:#EEF1F4;color:#374151;font-family:monospace;font-size:13px">'+esc(QLTarjeta.bonito(r.codigo))+'</span>'; }).join("")+'</div></section>';
+   }).join(""):'<div class="empty">Todavía no has creado ninguna tarjeta.</div>')+'</main>';
+  enlazarComun();
+  const L=lotesDe(regalos);
+  $("#rcrear").onclick=async()=>{
+    const n=Math.round(+$("#rn").value), cad=$("#rc").value, lote=$("#rl").value.trim()||"Tarjetas";
+    if(!(n>=1&&n<=200)){ aviso("Pon un número de tarjetas entre 1 y 200."); return; }
+    if(!cad){ aviso("Pon hasta cuándo son válidas."); return; }
+    creandoReg=true; pintarRegalos();
+    try{
+      let hechas=0;
+      for(let t=0;t<5&&hechas<n;t++){
+        const filas=Array.from({length:n-hechas},()=>({codigo:QLTarjeta.nuevoCodigo(),producto:"quelucha",caduca:cad,lote}));
+        try{ await api("/rest/v1/regalos",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(filas)}); hechas=n; }
+        catch(e){ if(!/23505|duplicate/i.test(e.message)) throw e; }   // código repetido (muy raro): se prueba con otros
+      }
+      aviso(n+" tarjetas creadas en «"+lote+"».");
+    }catch(e){ aviso("No se pudieron crear: "+e.message); }
+    creandoReg=false; await cargarRegalos(); pintarRegalos();
+  };
+  root.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=async()=>{
+    const [lote,l]=L[+b.dataset.lote], libres=l.filter(r=>!r.usado).sort((a,c)=>a.codigo<c.codigo?-1:1), txt=b.textContent;
+    b.disabled=true; b.textContent="Preparando PDF…";
+    try{ descargar(await pdfTarjetas(libres,b.dataset.pdf),"tarjetas_regalo_"+lote.replace(/[^\w-]+/g,"_")+(b.dataset.pdf==="a4"?"_A4":"_sueltas")+".pdf"); }
+    catch(e){ aviso("No se pudo hacer el PDF: "+e.message); }
+    b.disabled=false; b.textContent=txt;
+  });
+  root.querySelectorAll("[data-borrar]").forEach(b=>b.onclick=async()=>{
+    const [lote,l]=L[+b.dataset.borrar], libres=l.filter(r=>!r.usado);
+    if(!confirm("¿Borrar las "+libres.length+" tarjetas sin usar de «"+lote+"»? Esos códigos dejarán de servir.")) return;
+    try{ await api("/rest/v1/regalos?usado=is.null&codigo=in.("+libres.map(r=>r.codigo).join(",")+")",{method:"DELETE"}); aviso("Borradas."); }catch(e){ aviso("No se pudo borrar: "+e.message); }
+    await cargarRegalos(); pintarRegalos();
+  });
 }
 
 // ---------- Fotos firmadas ----------

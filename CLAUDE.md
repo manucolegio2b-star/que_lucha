@@ -16,6 +16,7 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - `cojin-fotos.html` cojín con fotos (una grande o collage), usa `fotocojin.js`.
 - `pedir.html` calendarios: Que Lucha!, Póster Premium (raton, nido, conejo, colores) y «Calendario de portada y 12 páginas» (id `12hojas`). Acepta `?p=producto&v=diseño`.
 - `admin.html` panel de pedidos (con sesión). Genera los archivos de imprenta a 200 ppp.
+- **Tarjetas regalo** (Calendario Que Lucha! gratis): tabla `regalos` (código de 6 caracteres, un solo uso, `caduca`, `lote`). El QR lleva a `https://quelucha.es/regalo?c=CODIGO` → `regalo.html` lo comprueba (`comprobar_regalo`) y abre `pedir.html?p=quelucha&regalo=CODIGO` (sin código de la lista). El disparador `antes_pedido` marca el código como usado. En el panel, pestaña «🎁 Regalos»: crear códigos y sacar el PDF (A4 con 10 por hoja, o tarjeta a tarjeta de 94 × 64 mm con marcas de corte, como la plantilla de Manuel). Dibujo de la tarjeta en `tarjetas.js` (QR con `lib/qrcode.js`, licencia MIT).
 - `menu.js` menú común · `visor.js` visor «ver en grande» (copia reducida a 760 px, nunca calidad de imprenta) · `config.js` claves públicas.
 
 ## Cojines con textos (`textos.js`)
