@@ -246,7 +246,7 @@ footer small{display:block;margin-top:14px;opacity:.92}
 
 <script src="textos.js?v=14"></script>
 <script>
-/* Portada: seis productos al azar (dos calendarios y cuatro cojines), distintos en cada visita */
+/* Portada: seis productos (el Calendario Que Lucha! primero, y otro calendario y cuatro cojines al azar) */
 (function(){
   var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   var CAT={nacimiento:"Cojín · Nacimiento",jubilacion:"Cojín · Jubilación",parejas:"Cojín · Parejas"};
@@ -262,7 +262,8 @@ footer small{display:block;margin-top:14px;opacity:.92}
   coj.push({tipo:"Cojín · Con tus fotos",nombre:"Cojín con una foto grande",img:"img/ejemplo-cojin-fotos-una.jpg?v=2",precio:"19,50 €",href:"cojin-fotos.html",boton:"Crear mi cojín"});
   coj.push({tipo:"Cojín · Con tus fotos",nombre:"Cojín collage de fotos",img:"img/ejemplo-cojin-fotos-collage.jpg?v=2",precio:"19,50 €",href:"cojin-fotos.html",boton:"Crear mi cojín"});
   function azar(l){ l=l.slice(); for(var i=l.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=l[i]; l[i]=l[j]; l[j]=t; } return l; }
-  var L=azar(azar(cal).slice(0,2).concat(azar(coj).slice(0,4)));
+  // Por ahora, el Calendario Que Lucha! siempre va el primero (se están regalando). El resto, al azar.
+  var L=[cal[0]].concat(azar(azar(cal.slice(1)).slice(0,1).concat(azar(coj).slice(0,4))));
   document.getElementById("destacados").innerHTML=L.map(function(x){
     return '<article class="prod"><div class="foto'+(x.cal?' cal':'')+'"><img src="'+esc(x.img)+'" alt="'+esc(x.nombre)+'" loading="lazy"></div>'+
       '<div class="cuerpo"><p class="tipo">'+esc(x.tipo)+'</p><h3>'+esc(x.nombre)+'</h3><div class="precios">'+esc(x.precio)+' <span class="iva">IVA incluido</span></div>'+

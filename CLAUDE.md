@@ -9,7 +9,7 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - Pendiente: Manuel va a comprar un dominio **.es** en OVHcloud (solo dominio, sin hosting). Habrá que conectarlo en Cloudflare Pages (cambiar servidores de nombres y añadir los registros de correo de OVH) y revisar el inicio de sesión del panel en Supabase.
 
 ## Páginas
-- `index.html` portada: 6 productos al azar (2 calendarios + 4 cojines) y botón a `productos.html`.
+- `index.html` portada: 6 productos. **Por ahora el Calendario Que Lucha! siempre va el primero** (Manuel los regala); los otros 5 al azar (1 calendario + 4 cojines). Botón a `productos.html`.
 - `productos.html` categorías (calendarios, cojines, llaveros y tazas próximamente).
 - `cojines.html` cuadrícula de todos los cojines con filtros: Todos · Nacimiento · Jubilación · Parejas · Con tus fotos (también `#categoria`).
 - `personalizar.html?d=<id>` cojines con textos (y foto si el diseño tiene `ventana`).
