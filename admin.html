@@ -115,7 +115,7 @@ canvas#prev{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 
 <script src="calendario12.js"></script>
 <script src="fotocojin.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="tarjetas.js?v=2"></script>
+<script src="tarjetas.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -530,7 +530,6 @@ function pintarRegalos(){
      return '<section class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline"><h2 style="margin:0">'+esc(lote)+'</h2><span class="sm">'+l.length+' tarjetas · <b>'+us+' usadas</b> · '+libres.length+' sin usar'+(cad?' · válidas hasta el '+esc(QLTarjeta.fechaLarga(cad)):'')+'</span></div>'+
        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">'+
          '<button class="b pri" style="width:auto;padding:0 18px" data-pdf="sra3" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en 32 × 45 cm (21 por hoja)</button>'+
-         '<button class="b" data-pdf="a4" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en A4 (10 por hoja)</button>'+
          '<button class="b" data-pdf="sueltas" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF tarjeta a tarjeta</button>'+
          (libres.length?'<button class="b" data-borrar="'+i+'" style="color:#B42318">Borrar las no usadas</button>':'')+'</div>'+
        '<p class="sm" style="margin:0 0 8px">Los PDF llevan solo '+(libres.length===1?'la tarjeta sin usar':'las '+libres.length+' tarjetas sin usar')+'.</p>'+

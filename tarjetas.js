@@ -99,29 +99,35 @@ function suelta(codigo,caduca,dpi){
   dibujar(g,M*k,M*k,k,codigo,caduca); marcas(g,M*k,M*k,W*k,H*k,k);
   return {cv, wcm:(W+2*M)/10, hcm:(H+2*M)/10};
 }
-// Hoja con tarjetas juntas (sin separación, centradas) y marcas de corte por fuera.
-// Por defecto: hoja de 32 × 45 cm a 200 ppp con 3 columnas × 7 filas = 21 tarjetas (deja sitio a las marcas y a los márgenes de la impresora).
+// Hoja de 32 × 45 cm a 200 ppp con 21 tarjetas (3 columnas × 7 filas). Cada tarjeta lleva sus propias
+// marcas de corte en las cuatro esquinas, como la plantilla de Manuel; por eso van separadas 8 mm entre sí.
 const HOJAS={
-  sra3:{n:"32 × 45 cm",wmm:320,hmm:450,cols:3,rows:7,dpi:200},
-  a4:{n:"A4",wmm:210,hmm:297,cols:2,rows:5,dpi:300}
+  sra3:{n:"32 × 45 cm",wmm:320,hmm:450,cols:3,rows:7,dpi:200,sep:8}
 };
+// Marcas de corte de una tarjeta (x,y,w,h en px): en cada esquina, una raya horizontal y otra vertical por fuera
+function marcasTarjeta(g,x,y,w,h,k,hueco,largo){
+  g.save(); g.strokeStyle="#000"; g.lineWidth=Math.max(1,0.2*k); g.beginPath();
+  [[x,y,-1,-1],[x+w,y,1,-1],[x,y+h,-1,1],[x+w,y+h,1,1]].forEach(([px,py,dx,dy])=>{
+    g.moveTo(px,py+dy*hueco*k); g.lineTo(px,py+dy*(hueco+largo)*k);
+    g.moveTo(px+dx*hueco*k,py); g.lineTo(px+dx*(hueco+largo)*k,py);
+  });
+  g.stroke(); g.restore();
+}
 function hoja(codigos,caduca,tipo){
   const T=HOJAS[tipo]||HOJAS.sra3, k=T.dpi/25.4, cv=document.createElement("canvas");
   cv.width=Math.round(T.wmm*k); cv.height=Math.round(T.hmm*k);
   const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height);
-  const ox=(T.wmm-T.cols*W)/2, oy=(T.hmm-T.rows*H)/2;
-  codigos.slice(0,T.cols*T.rows).forEach((c,i)=>dibujar(g,(ox+(i%T.cols)*W)*k,(oy+Math.floor(i/T.cols)*H)*k,k,c,caduca));
-  // marcas de corte en el borde exterior de la rejilla (las líneas de corte son comunes a las tarjetas)
-  g.save(); g.strokeStyle="#000"; g.lineWidth=Math.max(1,0.2*k); g.beginPath();
-  for(let c=0;c<=T.cols;c++){ const x=(ox+c*W)*k; g.moveTo(x,(oy-1.5)*k); g.lineTo(x,(oy-6)*k); g.moveTo(x,(oy+T.rows*H+1.5)*k); g.lineTo(x,(oy+T.rows*H+6)*k); }
-  for(let r=0;r<=T.rows;r++){ const y=(oy+r*H)*k; g.moveTo((ox-1.5)*k,y); g.lineTo((ox-6)*k,y); g.moveTo((ox+T.cols*W+1.5)*k,y); g.lineTo((ox+T.cols*W+6)*k,y); }
-  g.stroke(); g.restore();
+  const cw=W+T.sep, ch=H+T.sep, ox=(T.wmm-T.cols*cw)/2+T.sep/2, oy=(T.hmm-T.rows*ch)/2+T.sep/2;
+  codigos.slice(0,T.cols*T.rows).forEach((c,i)=>{
+    const x=(ox+(i%T.cols)*cw)*k, y=(oy+Math.floor(i/T.cols)*ch)*k;
+    dibujar(g,x,y,k,c,caduca);
+    marcasTarjeta(g,x,y,W*k,H*k,k,0.8,T.sep/2-1.2);
+  });
   return cv;
 }
-const hojaA4=(codigos,caduca)=>hoja(codigos,caduca,"a4");
 
 // Códigos nuevos: 6 letras/números sin los que se confunden (0/O, 1/I/L)
 function nuevoCodigo(){ const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; const r=new Uint8Array(6); crypto.getRandomValues(r); return Array.from(r,x=>a[x%a.length]).join(""); }
 
-window.QLTarjeta={W,H,WEB,URL_QR,HOJAS,bonito,fechaLarga,cargarFuentes,dibujar,suelta,hoja,hojaA4,nuevoCodigo};
+window.QLTarjeta={W,H,WEB,URL_QR,HOJAS,bonito,fechaLarga,cargarFuentes,dibujar,suelta,hoja,nuevoCodigo};
 })();
