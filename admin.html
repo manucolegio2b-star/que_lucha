@@ -115,7 +115,7 @@ canvas#prev{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 
 <script src="calendario12.js"></script>
 <script src="fotocojin.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="tarjetas.js?v=1"></script>
+<script src="tarjetas.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -504,8 +504,10 @@ function lotesDe(l){ const m=new Map(); l.forEach(r=>{ const k=r.lote||"(sin nom
 async function pdfTarjetas(lista,modo){
   await QLTarjeta.cargarFuentes();
   const caduca=lista[0]&&lista[0].caduca, jpgs=[]; let pxw=0, pxh=0, wc=21, hc=29.7;
-  if(modo==="a4"){
-    for(let i=0;i<lista.length;i+=10){ const cv=QLTarjeta.hojaA4(lista.slice(i,i+10).map(r=>r.codigo),caduca,300); pxw=cv.width; pxh=cv.height; jpgs.push(new Uint8Array(await (await aBlob(cv,"image/jpeg",.95)).arrayBuffer())); cv.width=cv.height=1; }
+  const T=QLTarjeta.HOJAS[modo];
+  if(T){
+    const n=T.cols*T.rows; wc=T.wmm/10; hc=T.hmm/10;
+    for(let i=0;i<lista.length;i+=n){ const cv=QLTarjeta.hoja(lista.slice(i,i+n).map(r=>r.codigo),caduca,modo); pxw=cv.width; pxh=cv.height; jpgs.push(new Uint8Array(await (await aBlob(cv,"image/jpeg",.95)).arrayBuffer())); cv.width=cv.height=1; }
   } else {
     for(const r of lista){ const t=QLTarjeta.suelta(r.codigo,r.caduca,600); pxw=t.cv.width; pxh=t.cv.height; wc=t.wcm; hc=t.hcm; jpgs.push(new Uint8Array(await (await aBlob(t.cv,"image/jpeg",.95)).arrayBuffer())); t.cv.width=t.cv.height=1; }
   }
@@ -527,7 +529,8 @@ function pintarRegalos(){
      const us=l.filter(r=>r.usado).length, cad=l[0].caduca, libres=l.filter(r=>!r.usado);
      return '<section class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline"><h2 style="margin:0">'+esc(lote)+'</h2><span class="sm">'+l.length+' tarjetas · <b>'+us+' usadas</b> · '+libres.length+' sin usar'+(cad?' · válidas hasta el '+esc(QLTarjeta.fechaLarga(cad)):'')+'</span></div>'+
        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">'+
-         '<button class="b pri" style="width:auto;padding:0 18px" data-pdf="a4" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en A4 (10 por hoja)</button>'+
+         '<button class="b pri" style="width:auto;padding:0 18px" data-pdf="sra3" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en 32 × 45 cm (21 por hoja)</button>'+
+         '<button class="b" data-pdf="a4" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF en A4 (10 por hoja)</button>'+
          '<button class="b" data-pdf="sueltas" data-lote="'+i+'"'+(libres.length?'':' disabled')+'>PDF tarjeta a tarjeta</button>'+
          (libres.length?'<button class="b" data-borrar="'+i+'" style="color:#B42318">Borrar las no usadas</button>':'')+'</div>'+
        '<p class="sm" style="margin:0 0 8px">Los PDF llevan solo '+(libres.length===1?'la tarjeta sin usar':'las '+libres.length+' tarjetas sin usar')+'.</p>'+
@@ -556,7 +559,7 @@ function pintarRegalos(){
   root.querySelectorAll("[data-pdf]").forEach(b=>b.onclick=async()=>{
     const [lote,l]=L[+b.dataset.lote], libres=l.filter(r=>!r.usado).sort((a,c)=>a.codigo<c.codigo?-1:1), txt=b.textContent;
     b.disabled=true; b.textContent="Preparando PDF…";
-    try{ descargar(await pdfTarjetas(libres,b.dataset.pdf),"tarjetas_regalo_"+lote.replace(/[^\w-]+/g,"_")+(b.dataset.pdf==="a4"?"_A4":"_sueltas")+".pdf"); }
+    try{ descargar(await pdfTarjetas(libres,b.dataset.pdf),"tarjetas_regalo_"+lote.replace(/[^\w-]+/g,"_")+({sra3:"_32x45",a4:"_A4"}[b.dataset.pdf]||"_sueltas")+".pdf"); }
     catch(e){ aviso("No se pudo hacer el PDF: "+e.message); }
     b.disabled=false; b.textContent=txt;
   });
