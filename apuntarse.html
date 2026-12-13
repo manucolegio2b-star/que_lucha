@@ -94,6 +94,8 @@ function abrirLegal(){
 }
 
 let D={nombre:"",servicio:"",categoria:"",movil:""}, E={}, consent=false, hecho=null, aviso="";
+// Si viene de un pedido de regalo, sus datos ya vienen puestos
+try{ const pf=JSON.parse(sessionStorage.getItem("ql_prefill")||"null"); if(pf) ["nombre","servicio","categoria","movil"].forEach(k=>{ if(pf[k]) D[k]=String(pf[k]); }); }catch(_){}
 
 function enlaceWA(nombre,codigo){
   const txt=(C.WA_APUNTARSE||"Hola, soy {nombre}. Autorizo a ¡Qué lucha!! a añadirme a su lista de difusión de WhatsApp. Mi código es {codigo}.").replace(/\{nombre\}/g,nombre).replace(/\{codigo\}/g,codigo);
