@@ -53,6 +53,12 @@ input.err,textarea.err{border-color:#C0392B;background:#FFF5F4}
 .pronto{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#13A4AA,#0B7C82);color:#fff;border-radius:12px;padding:12px 14px;font-size:15.5px;font-weight:700;line-height:1.35;box-shadow:0 3px 10px rgba(11,124,130,.25)}
 .pronto .ic{font-size:22px;flex:none}
 .pjs{display:flex;gap:10px;flex-wrap:wrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.figs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border-radius:12px;border:2px solid #E5E8ED;background:#fff;cursor:pointer;font-size:11.5px;font-weight:600;color:#4B5563;line-height:1.15;text-align:center;font-family:inherit}
+.figs button img{width:100%;aspect-ratio:1.2;object-fit:contain}
+.figs button .nada{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1.2;font-size:24px;color:#B8C4C8}
+.figs button[aria-pressed=true]{border-color:#13A4AA;background:#E6F6F7;color:#111827}
+.figt{font-size:15px;margin:6px 0 0}
 .tonos{display:flex;gap:10px;flex-wrap:wrap}
 .tonos button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #CBD2DA;cursor:pointer;padding:0}
 .tonos button[aria-pressed=true]{box-shadow:0 0 0 3px #13A4AA}
@@ -94,7 +100,7 @@ input.err,textarea.err{border-color:#C0392B;background:#FFF5F4}
 <script src="menu.js?v=3"></script>
 <div id="app"><div class="sub" style="padding:40px 0;text-align:center">Cargando…</div></div>
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script><!-- siempre los ajustes al día -->
-<script src="textos.js?v=14"></script>
+<script src="textos.js?v=15"></script>
 <script src="visor.js?v=2"></script>
 <script>
 (function(){
@@ -117,9 +123,26 @@ const S={textos:Object.assign({},...D.campos.map(c=>({[c.id]:c.def}))), formas:O
 const plano=document.createElement("canvas");
 // Diseños con foto (D.ventana): la foto del cliente, blanco y negro o color, y el color del marco
 S.mifoto=null; S.bn=true; S.marco=D.ventana?D.ventana.colores[0][1]:null;
-const exF=()=>D.ventana?{img:S.mifoto?S.mifoto.img:null, enc:S.mifoto?S.mifoto.enc:null, bn:S.bn, marco:S.marco}:undefined;
+// Diseños con personaje opcional (D.figura): personaje, gorro y gafas
+S.figura={personaje:null,gorro:null,gafas:null}; S.fig=null;
+const exF=()=>{ const e=D.ventana?{img:S.mifoto?S.mifoto.img:null, enc:S.mifoto?S.mifoto.enc:null, bn:S.bn, marco:S.marco}:{};
+  if(D.figura&&S.fig) e.figura=S.fig; return (D.ventana||e.figura)?e:undefined; };
 const dib=(...a)=>{ a[7]=exF(); return T.dibujar(...a); };
-const firmaFoto=()=>D.ventana?JSON.stringify([S.mifoto?S.mifoto.preview:"",S.mifoto?S.mifoto.enc:null,S.bn,S.marco]):"";
+const firmaFoto=()=>(D.ventana?JSON.stringify([S.mifoto?S.mifoto.preview:"",S.mifoto?S.mifoto.enc:null,S.bn,S.marco]):"")+(D.figura?JSON.stringify(S.figura):"");
+function figTexto(f){ const F=T.FIGURAS; if(!f||!f.personaje) return "Sin personaje";
+  const n=(l,id)=>((l.find(x=>x.id===id)||{}).nombre||"").toLowerCase();
+  return n(F.personajes,f.personaje).replace(/^./,c=>c.toUpperCase())+" · "+(f.gorro?"gorro "+n(F.gorros,f.gorro):"sin gorro")+" · "+(f.gafas?"gafas "+n(F.gafas,f.gafas):"sin gafas"); }
+function cargarFig(){ const sel=Object.assign({},S.figura);
+  T.cargarFigura(sel).then(fg=>{ if(JSON.stringify(sel)!==JSON.stringify(S.figura)) return; S.fig=fg; repintar(); }).catch(()=>{}); }
+function vFigura(){
+  if(!D.figura) return "";
+  const F=T.FIGURAS, f=S.figura;
+  const op=(tipo,id,img,txt)=>'<button type="button" data-fig="'+tipo+'" data-id="'+(id||"")+'" aria-pressed="'+((f[tipo]||"")===(id||""))+'">'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<span class="nada" aria-hidden="true">⊘</span>')+esc(txt)+'</button>';
+  return '<section class="card"><h2>Añade tu personaje <span class="small" style="font-weight:400">(opcional)</span></h2><div class="figs" role="group" aria-label="Personaje">'+op("personaje",null,null,"Sin personaje")+F.personajes.map(p=>op("personaje",p.id,p.mini,p.nombre)).join("")+'</div>'+
+    (f.personaje?'<h3 class="figt">Gorro</h3><div class="figs" role="group" aria-label="Gorro">'+op("gorro",null,null,"Sin gorro")+F.gorros.map(g=>op("gorro",g.id,g.mini,g.nombre)).join("")+'</div>'+
+      '<h3 class="figt">Gafas</h3><div class="figs" role="group" aria-label="Gafas">'+op("gafas",null,null,"Sin gafas")+F.gafas.map(g=>op("gafas",g.id,g.img,g.nombre)).join("")+'</div>':'')+
+    '<div class="pronto"><span class="ic" aria-hidden="true">✨</span><span>Próximamente, más personajes.</span></div></section>';
+}
 
 let pendiente=null;
 function repintar(){
@@ -141,7 +164,7 @@ function vDiseno(){
   return cab+'<div class="head"><h1>'+esc(D.nombre)+'</h1><p class="sub">Escribe tus textos y mira cómo queda al momento. La letra se ajusta sola para que quepa.</p>'+
     '<div class="row">'+(D.precio?'<span class="price">'+esc(D.precio)+'<span class="iva">IVA incluido</span></span>':'')+'</div>'+(D.ficha?'<ul class="ficha">'+D.ficha.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+'</div>'+
     '<div class="cols"><div class="prev">'+(D.mockup?'<div class="vista" role="group" aria-label="Vista"><button type="button" data-vista="cojin" aria-pressed="'+(S.vista==="cojin")+'">Cojín</button><button type="button" data-vista="plano" aria-pressed="'+(S.vista==="plano")+'">Diseño</button></div>':'')+'<canvas id="cv" width="1000" height="'+(D.mockup&&S.vista==="cojin"?D.mockup.h:1000)+'" aria-label="Vista previa del cojín"></canvas>'+QLVisor.lupa('id="lupaPrev"','tu cojín')+''+(S.img?'':'<div class="cargando" id="carg">Preparando la vista previa…</div>')+'</div>'+
-    '<div class="form">'+vOtros()+vFoto()+(D.personajes&&D.personajes.length>1?'<section class="card"><h2>Elige el personaje</h2><div class="pjs" role="group" aria-label="Personaje">'+D.personajes.map(pj=>'<div class="pjw"><button type="button" data-pj="'+pj.id+'" aria-pressed="'+(S.personaje===pj.id)+'"><img src="'+pj.mini+'" alt="" width="80" height="80">'+esc(pj.nombre)+'</button>'+QLVisor.lupa('data-ver="'+pj.id+'"',pj.nombre)+'</div>').join("")+'</div><p class="small" style="margin-top:8px">Toca la lupa para verlo en grande, con tus textos.</p>'+(D.proximamente?'<div class="pronto"><span class="ic" aria-hidden="true">✨</span><span>'+esc(D.proximamente)+'</span></div>':'')+'</section>':'')+'<section class="card"><h2>Tus textos</h2>'+D.campos.map(campo).join("")+'<button type="button" class="link" id="ejemplo">Volver a los textos de ejemplo</button></section>'+
+    '<div class="form">'+vOtros()+vFoto()+(D.personajes&&D.personajes.length>1?'<section class="card"><h2>Elige el personaje</h2><div class="pjs" role="group" aria-label="Personaje">'+D.personajes.map(pj=>'<div class="pjw"><button type="button" data-pj="'+pj.id+'" aria-pressed="'+(S.personaje===pj.id)+'"><img src="'+pj.mini+'" alt="" width="80" height="80">'+esc(pj.nombre)+'</button>'+QLVisor.lupa('data-ver="'+pj.id+'"',pj.nombre)+'</div>').join("")+'</div><p class="small" style="margin-top:8px">Toca la lupa para verlo en grande, con tus textos.</p>'+(D.proximamente?'<div class="pronto"><span class="ic" aria-hidden="true">✨</span><span>'+esc(D.proximamente)+'</span></div>':'')+'</section>':'')+'<section class="card"><h2>Tus textos</h2>'+D.campos.map(campo).join("")+'<button type="button" class="link" id="ejemplo">Volver a los textos de ejemplo</button></section>'+vFigura()+
     (S.aviso?'<div class="bad">'+esc(S.aviso)+'</div>':'')+
     '<button type="button" class="btn" id="pedir">Pedir este cojín'+(D.precio?' · '+esc(D.precio):'')+'</button></div></div>';
 }
@@ -223,7 +246,7 @@ function vDatos(){
   return '<div class="top"><a class="brand" href="./" aria-label="Ir al inicio"><img src="logo/hexagono.png" alt="" style="height:40px;width:auto"><img src="logo/rotulo.png" alt="¡Qué lucha!!" style="height:34px;width:auto"></a><button type="button" class="back" id="volver" style="background:none;border:0;cursor:pointer">'+ICO_BACK+'Cambiar textos</button></div>'+
     '<div class="head"><h1>Tus datos</h1><p class="sub">Último paso: dinos quién eres para preparar tu pedido.</p></div>'+
     '<div class="form" style="max-width:560px;width:100%;margin:0 auto">'+
-    '<section class="card" style="flex-direction:row;align-items:center;gap:14px">'+(S.resumen?'<img src="'+S.resumen+'" alt="Tu cojín" style="width:96px;height:auto;border-radius:8px;flex:none">':'')+'<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><strong>'+esc(D.nombre)+'</strong>'+(D.personajes&&D.personajes.length>1?'<span class="small">'+esc(T.personaje(D,S.personaje).nombre)+'</span>':'')+''+(D.precio?'<span class="price" style="font-size:17px">'+esc(D.precio)+'<span class="iva">IVA incluido</span></span>':'')+'<button type="button" class="link" id="volver2">Cambiar textos</button></div></section>'+
+    '<section class="card" style="flex-direction:row;align-items:center;gap:14px">'+(S.resumen?'<img src="'+S.resumen+'" alt="Tu cojín" style="width:96px;height:auto;border-radius:8px;flex:none">':'')+'<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><strong>'+esc(D.nombre)+'</strong>'+(D.personajes&&D.personajes.length>1?'<span class="small">'+esc(T.personaje(D,S.personaje).nombre)+'</span>':'')+(D.figura?'<span class="small">'+esc(figTexto(S.figura))+'</span>':'')+''+(D.precio?'<span class="price" style="font-size:17px">'+esc(D.precio)+'<span class="iva">IVA incluido</span></span>':'')+'<button type="button" class="link" id="volver2">Cambiar textos</button></div></section>'+
     '<section class="card">'+
       dat("nombre","Nombre","(sin apellidos)","text",'autocomplete="given-name" maxlength="40"')+
       dat("servicio","Servicio","","text",'autocomplete="off" maxlength="60"')+
@@ -261,6 +284,10 @@ function render(){
   document.querySelectorAll("[data-pj]").forEach(b=>b.addEventListener("click",()=>{ const id=b.dataset.pj; if(id===S.personaje) return; S.personaje=id;
     document.querySelectorAll("[data-pj]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); cambiarPersonaje(id); }));
   document.querySelectorAll("[data-ver]").forEach(b=>b.addEventListener("click",()=>verGrande(b.dataset.ver)));
+  document.querySelectorAll("[data-fig]").forEach(b=>b.addEventListener("click",()=>{ const t=b.dataset.fig, v=b.dataset.id||null; if(S.figura[t]===v) return;
+    S.figura[t]=v; if(t==="personaje"){ if(!v){ S.figura.gorro=null; S.figura.gafas=null; S.fig=null; } const y=window.scrollY; render(); window.scrollTo(0,y); }
+    else document.querySelectorAll('[data-fig="'+t+'"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    if(S.figura.personaje) cargarFig(); else repintar(); }));
   if(D.ventana){
     const fi=$("#ffile"); fi.addEventListener("change",()=>{ subirFoto(fi.files[0]); fi.value=""; });
     ["#fsub","#fcam"].forEach(k=>{ const b=$(k); if(b) b.addEventListener("click",()=>fi.click()); });
@@ -343,7 +370,7 @@ async function enviar(){
     pintar("Guardando tu pedido…",80);
     const textos={}; D.campos.forEach(c=>textos[c.id]=(S.textos[c.id]||"").trim());
     const fila={id:envio.id,producto:D.producto,modelo:D.id,anio:null,
-      datos:{nombre:d.nombre,servicio:d.servicio,categoria:d.categoria,movil:d.movil,codigo:envio.codigo,n_fotos:0,montaje:ruta,textos,formas:Object.assign({},S.formas),personaje:S.personaje},fotos:rutaFoto?[rutaFoto]:[]};
+      datos:{nombre:d.nombre,servicio:d.servicio,categoria:d.categoria,movil:d.movil,codigo:envio.codigo,n_fotos:0,montaje:ruta,textos,formas:Object.assign({},S.formas),personaje:S.personaje,figura:(D.figura&&S.figura.personaje)?Object.assign({},S.figura):undefined},fotos:rutaFoto?[rutaFoto]:[]};
     if(rutaFoto){ fila.datos.n_fotos=1; fila.datos.etiquetas=["Foto 1"]; fila.datos.foto={archivo:"01.jpg",enc:S.mifoto.enc,bn:S.bn,marco:S.marco,ppp:pppFoto()}; }
     for(let t=0;;t++){
       try{ await http(C.SUPABASE_URL+"/rest/v1/pedidos",{method:"POST",headers:{apikey:C.SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(fila)}); break; }
