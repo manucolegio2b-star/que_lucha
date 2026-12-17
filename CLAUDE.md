@@ -27,6 +27,11 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - Vista «en el cojín»: foto real `disenos/cojin_jubilacion/mockup4.jpg` (fondo verde menta). El diseño se curva y se multiplica sobre la tela (el blanco del diseño desaparece).
 - Precio de todos los cojines: 19,50 €. Impresión 29 × 29 cm a 200 ppp (2283 px).
 
+## Cojines «Corazón de Hospital» (cat `hospital`)
+- `corazon_urgencias`, `corazon_rayos`, `corazon_laboratorio`: profesión en curva arriba y nombre en curva sobre la franja morada (estilo `"curvo"` en `textos.js`: `arco` = círculo {cx,cy,r,desde,hasta,letra} en unidades, `escala`, `util`, `grosor`, `corazones` a los lados que se quitan si el nombre es largo). Letras `QL Curva` = Chewy (Apache 2.0) y `QL Redonda` = Fredoka 600 (OFL).
+- Personaje opcional: propiedad `figura` del diseño {cx, pie, alto} y lista `FIGURAS` (personajes, gorros, gafas) en `textos.js`. Cada personaje: imagen sin gorro + una por gorro (ya puesto) y posición de los ojos; las gafas se colocan solas por el centro de los cristales. Imágenes en `disenos/figuras/` (1300 px de alto, valen para vista y para imprenta, son públicas). El pedido guarda `datos.figura = {personaje, gorro, gafas}` y el panel lo dibuja en el archivo.
+- Personajes nuevos: Manuel genera con Nano Banana el personaje sin gorro y con gorro **magenta liso** (mismo encuadre); el estampado de cada gorro se pone por código sobre la zona magenta conservando las sombras. Ampliar ×4 con Real-ESRGAN anime (convertido a ONNX, se ejecuta con onnxruntime).
+
 ## Añadir un cojín nuevo (lo más habitual)
 1. Manuel manda el diseño con texto y, a ser posible, sin texto. Si solo hay versión con texto: borrar el texto (inpainting / rellenar fondo) con Python + OpenCV.
 2. Guardar en `disenos/cojin_<id>/`: `base_full.jpg` (imprenta), `base.webp`, `miniatura.jpg`.
