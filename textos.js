@@ -216,7 +216,7 @@ const DISENOS={
   },
   // Corazón de Hospital: profesión en curva, nombre en la franja y personaje opcional (con gorro y gafas)
   corazon_urgencias:{
-    id:"corazon_urgencias", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_urgencias.jpg", nombre:"Cojín Corazón de Hospital · Urgencias", corto:"Corazón Urgencias",
+    id:"corazon_urgencias", producto:"cojin", cat:"corazon", foto:"img/cojines/corazon_urgencias.jpg", nombre:"Cojín Corazón de Hospital · Urgencias", corto:"Corazón Urgencias",
     desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
     ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
     base:"disenos/cojin_corazon_urgencias/base.webp", baseFull:"disenos/cojin_corazon_urgencias/base_full.jpg", mini:"disenos/cojin_corazon_urgencias/miniatura.jpg",
@@ -232,7 +232,7 @@ const DISENOS={
     ]
   },
   corazon_rayos:{
-    id:"corazon_rayos", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_rayos.jpg", nombre:"Cojín Corazón de Hospital · Rayos", corto:"Corazón Rayos",
+    id:"corazon_rayos", producto:"cojin", cat:"corazon", foto:"img/cojines/corazon_rayos.jpg", nombre:"Cojín Corazón de Hospital · Rayos", corto:"Corazón Rayos",
     desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
     ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
     base:"disenos/cojin_corazon_rayos/base.webp", baseFull:"disenos/cojin_corazon_rayos/base_full.jpg", mini:"disenos/cojin_corazon_rayos/miniatura.jpg",
@@ -248,7 +248,7 @@ const DISENOS={
     ]
   },
   corazon_laboratorio:{
-    id:"corazon_laboratorio", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_laboratorio.jpg", nombre:"Cojín Corazón de Hospital · Laboratorio", corto:"Corazón Laboratorio",
+    id:"corazon_laboratorio", producto:"cojin", cat:"corazon", foto:"img/cojines/corazon_laboratorio.jpg", nombre:"Cojín Corazón de Hospital · Laboratorio", corto:"Corazón Laboratorio",
     desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
     ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
     base:"disenos/cojin_corazon_laboratorio/base.webp", baseFull:"disenos/cojin_corazon_laboratorio/base_full.jpg", mini:"disenos/cojin_corazon_laboratorio/miniatura.jpg",

@@ -11,7 +11,7 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 ## Páginas
 - `index.html` portada: 6 productos al azar (2 calendarios + 4 cojines) y botón a `productos.html`.
 - `productos.html` categorías (calendarios, cojines, llaveros y tazas próximamente).
-- `cojines.html` cuadrícula de todos los cojines con filtros: Todos · Nacimiento · Jubilación · Parejas · Con tus fotos (también `#categoria`).
+- `cojines.html` cuadrícula de todos los cojines con filtros: Todos · Nacimiento · Hospital (subfiltros Jubilación y Corazón de Hospital; `GRUPOS`) · Parejas · Con tus fotos (también `#categoria`, `#hospital`).
 - `personalizar.html?d=<id>` cojines con textos (y foto si el diseño tiene `ventana`).
 - `cojin-fotos.html` cojín con fotos (una grande o collage), usa `fotocojin.js`.
 - `foto-carne.html` foto de carné (DNI, pasaporte...), usa `fotocarne.js`. Ver sección propia más abajo.
@@ -20,14 +20,14 @@ Web de regalos personalizados (calendarios y cojines) de Manuel, celador. Habla 
 - `menu.js` menú común · `visor.js` visor «ver en grande» (copia reducida a 760 px, nunca calidad de imprenta) · `config.js` claves públicas.
 
 ## Cojines con textos (`textos.js`)
-- Cada diseño en `DISENOS`: `id, producto:"cojin", cat (nacimiento|jubilacion|parejas), foto (img/cojines/<id>.jpg, vista en el cojín 640 px), base (webp 1100), baseFull (imprenta), mini (300 px), mockup:MOCKUP_COJIN, campos, zonas`.
+- Cada diseño en `DISENOS`: `id, producto:"cojin", cat (nacimiento|jubilacion|corazon|parejas), foto (img/cojines/<id>.jpg, vista en el cojín 640 px), base (webp 1100), baseFull (imprenta), mini (300 px), mockup:MOCKUP_COJIN, campos, zonas`.
 - Zonas en milésimas del diseño (0–1000). Estilo `"libre"`: `fuente`, `peso`, `color`, `grosor` (trazo extra), `sep` (espacio entre palabras; con Great Vibes usar `"  "`).
 - Letras disponibles (todas gratuitas, en `fuentes/`): `QL Elegante` = Great Vibes, `QL Script` = Dancing Script (400–700), `QL Mano` = Patrick Hand, `QL Titulo` = Lilita One, `QL Destacado` = Luckiest Guy. No hay internet para descargar otras.
 - Diseño con foto del cliente: propiedad `ventana` (zona del hueco, máscara, capa del marco coloreable, foto de ejemplo, colores). El cliente sube foto, la encuadra, elige blanco y negro / color y color del marco. Ejemplo: `pareja_marco`.
 - Vista «en el cojín»: foto real `disenos/cojin_jubilacion/mockup4.jpg` (fondo verde menta). El diseño se curva y se multiplica sobre la tela (el blanco del diseño desaparece).
 - Precio de todos los cojines: 19,50 €. Impresión 29 × 29 cm a 200 ppp (2283 px).
 
-## Cojines «Corazón de Hospital» (cat `hospital`)
+## Cojines «Corazón de Hospital» (cat `corazon`)
 - `corazon_urgencias`, `corazon_rayos`, `corazon_laboratorio`: profesión en curva arriba y nombre en curva sobre la franja morada (estilo `"curvo"` en `textos.js`: `arco` = círculo {cx,cy,r,desde,hasta,letra} en unidades, `escala`, `util`, `grosor`, `corazones` a los lados que se quitan si el nombre es largo). Letras `QL Curva` = Chewy (Apache 2.0) y `QL Redonda` = Fredoka 600 (OFL).
 - Personaje opcional: propiedad `figura` del diseño {cx, pie, alto} y lista `FIGURAS` (personajes, gorros, gafas) en `textos.js`. Cada personaje: imagen sin gorro + una por gorro (ya puesto) y posición de los ojos; las gafas se colocan solas por el centro de los cristales. Imágenes en `disenos/figuras/` (1300 px de alto, valen para vista y para imprenta, son públicas). El pedido guarda `datos.figura = {personaje, gorro, gafas}` y el panel lo dibuja en el archivo.
 - Personajes nuevos: Manuel genera con Nano Banana el personaje sin gorro y con gorro **magenta liso** (mismo encuadre); el estampado de cada gorro se pone por código sobre la zona magenta conservando las sombras. Ampliar ×4 con Real-ESRGAN anime (convertido a ONNX, se ejecuta con onnxruntime).

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cojines personalizados · ¡Qué lucha!!</title>
-<meta name="description" content="Cojines blancos de 40 × 40 cm personalizados: jubilación, nacimiento, tu profesión en el hospital y con tus fotos.">
+<meta name="description" content="Cojines blancos de 40 × 40 cm personalizados: nacimiento, hospital (jubilación y tu profesión), parejas y con tus fotos.">
 <meta name="theme-color" content="#13A4AA">
 <link rel="icon" type="image/png" href="logo/icono.png">
 <style>
@@ -29,6 +29,10 @@ a{color:inherit}
 .filtros button{min-height:42px;padding:0 16px;border-radius:999px;background:#fff;border:2px solid #CDE8EA;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .filtros button:hover{border-color:var(--ac)}
 .filtros button[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.subfiltros{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-8px 0 18px}
+.subfiltros[hidden]{display:none}
+.subfiltros button{min-height:36px;padding:0 13px;border-radius:999px;background:#E6F6F7;border:1.5px solid transparent;color:var(--ac-d);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.subfiltros button[aria-selected=true]{background:#fff;border-color:var(--ac);color:var(--navy)}
 @media(max-width:560px){.filtros{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:4px -20px 14px;padding:0 20px 4px;scrollbar-width:none}.filtros::-webkit-scrollbar{display:none}.filtros button{flex:none;font-size:14px;padding:0 14px}}
 .rejilla{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 @media(max-width:980px){.rejilla{grid-template-columns:repeat(4,1fr)}}
@@ -60,10 +64,14 @@ footer a{color:#fff;font-weight:700}
   <div class="filtros" role="tablist" aria-label="Tipo de cojín">
     <button type="button" role="tab" data-f="todos">Todos</button>
     <button type="button" role="tab" data-f="nacimiento">Nacimiento</button>
-    <button type="button" role="tab" data-f="jubilacion">Jubilación</button>
-    <button type="button" role="tab" data-f="hospital">Corazón de Hospital</button>
+    <button type="button" role="tab" data-f="hospital">Hospital</button>
     <button type="button" role="tab" data-f="parejas">Parejas</button>
     <button type="button" role="tab" data-f="fotos">Con tus fotos</button>
+  </div>
+  <div class="subfiltros" id="subfiltros" role="tablist" aria-label="Cojines de hospital" hidden>
+    <button type="button" role="tab" data-f="hospital">Todos</button>
+    <button type="button" role="tab" data-f="jubilacion">Jubilación</button>
+    <button type="button" role="tab" data-f="corazon">Corazón de Hospital</button>
   </div>
   <div class="rejilla" id="rejilla" aria-live="polite"></div>
 </main>
@@ -76,7 +84,10 @@ footer a{color:#fff;font-weight:700}
 // Cuadrícula de cojines: los de textos salen de textos.js (cat y foto); los de fotos van aparte
 (function(){
   var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-  var CATS={nacimiento:"Nacimiento",jubilacion:"Jubilación",hospital:"Corazón de Hospital",parejas:"Parejas",fotos:"Con tus fotos"}, ORDEN=["nacimiento","jubilacion","hospital","parejas","fotos"];
+  var CATS={nacimiento:"Nacimiento",jubilacion:"Jubilación",corazon:"Corazón de Hospital",parejas:"Parejas",fotos:"Con tus fotos"}, ORDEN=["nacimiento","jubilacion","corazon","parejas","fotos"];
+  // Grupos: un filtro que junta varias categorías (con sus subfiltros debajo)
+  var GRUPOS={hospital:["jubilacion","corazon"]};
+  var grupoDe=function(f){ for(var g in GRUPOS) if(GRUPOS[g].indexOf(f)>=0) return g; return null; };
   var L=Object.values(QLTextos.DISENOS).filter(function(d){return d.producto==="cojin"&&d.cat;}).map(function(d){
     return {cat:d.cat, nombre:d.nombre.replace(/^Cojín (Nacimiento )?/,""), img:d.foto||d.mini, href:"personalizar.html?d="+encodeURIComponent(d.id), precio:d.precio};
   });
@@ -87,14 +98,17 @@ footer a{color:#fff;font-weight:700}
   var LUPA='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B7C82" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
   var rej=document.getElementById("rejilla"), vis=[];
   function pinta(f){
-    vis=L.filter(function(x){ return f==="todos"||x.cat===f; });
+    var g=GRUPOS[f]?f:grupoDe(f);
+    vis=L.filter(function(x){ return f==="todos"||x.cat===f||(GRUPOS[f]&&GRUPOS[f].indexOf(x.cat)>=0); });
     rej.innerHTML=vis.map(function(x,i){
       return '<a class="prod" href="'+x.href+'"><div class="foto"><img src="'+esc(x.img)+'" alt="Cojín '+esc(x.nombre)+'" loading="lazy">'+
-        (f==="todos"?'<span class="cat">'+CATS[x.cat]+'</span>':'')+
+        (f==="todos"||GRUPOS[f]?'<span class="cat">'+CATS[x.cat]+'</span>':'')+
         '<button type="button" class="lupa" data-i="'+i+'" aria-label="Ver '+esc(x.nombre)+' en grande">'+LUPA+'</button></div>'+
         '<div class="nom">'+esc(x.nombre)+'<small>'+esc(x.precio)+'</small></div></a>';
     }).join("");
-    document.querySelectorAll(".filtros button").forEach(function(b){ b.setAttribute("aria-selected",String(b.dataset.f===f)); });
+    document.querySelectorAll(".filtros button").forEach(function(b){ b.setAttribute("aria-selected",String(b.dataset.f===(g||f))); });
+    var sub=document.getElementById("subfiltros"); sub.hidden=g!=="hospital";
+    sub.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-selected",String(b.dataset.f===f)); });
   }
   // La lupa abre la foto en grande (copia reducida) y se pueden pasar las demás
   rej.addEventListener("click",function(e){
@@ -102,8 +116,8 @@ footer a{color:#fff;font-weight:700}
     QLVisor.abrir({items:vis.map(function(x){ return {nombre:x.nombre, src:x.img}; }), idx:+b.dataset.i, elegido:-1, boton:"Personalizar este cojín",
       onElegir:function(j){ location.href=vis[j].href; }});
   });
-  document.querySelectorAll(".filtros button").forEach(function(b){ b.addEventListener("click",function(){ pinta(b.dataset.f); history.replaceState(null,"",b.dataset.f==="todos"?location.pathname:"#"+b.dataset.f); }); });
-  var h=location.hash.slice(1); pinta(CATS[h]?h:"todos");
+  document.querySelectorAll(".filtros button,.subfiltros button").forEach(function(b){ b.addEventListener("click",function(){ pinta(b.dataset.f); history.replaceState(null,"",b.dataset.f==="todos"?location.pathname:"#"+b.dataset.f); }); });
+  var h=location.hash.slice(1); pinta(CATS[h]||GRUPOS[h]?h:"todos");
 })();
 </script>
 </body>
