@@ -111,7 +111,7 @@ canvas#prev{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 
 <body>
 <div id="root"></div>
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script><!-- siempre los ajustes al día -->
-<script src="textos.js?v=15"></script>
+<script src="textos.js?v=14"></script>
 <script src="calendario12.js"></script>
 <script src="fotocojin.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -128,10 +128,6 @@ const PRODUCTOS={quelucha:{n:1,nombre:"Calendario Que Lucha!",corto:"Que Lucha!"
   cojin:{n:4,nombre:"Cojín personalizado",corto:"Cojín",precio:"19,50 €",tam:"Impresión 29 × 29 cm · 200 ppp"}};
 // Diseños con texto (textos.js): cojines, etc.
 const TXD=(window.QLTextos&&QLTextos.DISENOS)||{};
-// Personaje opcional (cojines «Corazón de Hospital»): texto para el panel
-function figTexto(f){ const F=(window.QLTextos&&QLTextos.FIGURAS)||{personajes:[],gorros:[],gafas:[]}; if(!f||!f.personaje) return "Sin personaje";
-  const n=(l,id)=>((l.find(x=>x.id===id)||{}).nombre||id||"");
-  return n(F.personajes,f.personaje)+" · "+(f.gorro?"Gorro "+n(F.gorros,f.gorro):"Sin gorro")+" · "+(f.gafas?"Gafas "+n(F.gafas,f.gafas):"Sin gafas"); }
 const esTexto=p=>!!TXD[p.modelo]&&TXD[p.modelo].producto===p.producto;
 const MODELOS={raton:"Ratón",nido:"Nido",conejo:"Conejo",colores:"Colores",modelo1:"Modelo 1",modelo2:"Modelo 2",fotos_una:"Con tus fotos · 1 foto",fotos_collage:"Con tus fotos · collage"};
 // Cojín con tus fotos (fotocojin.js)
@@ -197,8 +193,7 @@ const ARCH_IMPRENTA=["disenos/quelucha/base_full.jpg","disenos/colores/base2_ful
   "disenos/cojin_perrito_nina/base_full.jpg","disenos/cojin_perrito_nino/base_full.jpg",
   "disenos/cojin_conejo/base_full.jpg","disenos/cojin_acuarela/base_full.jpg",
   "disenos/cojin_pareja_marco/marco_full.png","disenos/cojin_pareja_marco/ventana_full.png",
-  "disenos/cojin_pareja_love/base_full_v2.jpg",
-  "disenos/cojin_corazon_urgencias/base_full.jpg","disenos/cojin_corazon_rayos/base_full.jpg","disenos/cojin_corazon_laboratorio/base_full.jpg"];
+  "disenos/cojin_pareja_love/base_full_v2.jpg"];
 const _plant={};
 function urlPlantilla(ruta){
   if(!_plant[ruta]) _plant[ruta]=api("/storage/v1/object/authenticated/plantillas/"+ruta)
@@ -621,7 +616,7 @@ function pintarFicha(num){
    (apuDe(p)?(a=>'<div class="kv"><span>Lista ¡Qué lucha!</span><span>'+(a.en_lista?pill("#DDF3E6","#14532D","En la lista"):pill("#FFF1CC","#7A4B00","Sin confirmar"))+'</span></div>'+(a.en_lista?'':'<p class="sm" style="margin:8px 0">Todavía no lo has marcado como añadido a tu lista de difusión. Comprueba que te ha enviado su WhatsApp de autorización.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b ok" aria-pressed="true" id="enlista">✓ Añadido a la lista</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+chatDe(a.movil)+'">Abrir su chat</a></div>'))(apuDe(p)):'')+'</section>'+
    (esFoto(p)?(cf=>'<section class="card"><h2>Pedido</h2><div class="kv"><span>Producto</span><span>Cojín con tus fotos</span></div><div class="kv"><span>Modelo</span><span>'+esc((FC.MODELOS[cf.modelo]||{}).nombre||cf.modelo)+'</span></div><div class="kv"><span>Fotos</span><span>'+cf.fotos.length+'</span></div>'+(cf.degradado?'<div class="kv"><span>Degradado</span><span>'+(cf.degradado.on?esc(((FC.TAM_DEG[cf.degradado.tam]||{}).n||"")+" · "+((FC.COLORES[cf.degradado.color]||{}).n||"")+(cf.degradado.op!=null?" · "+Math.round(cf.degradado.op*100)+" %":"")):"Sin degradado")+'</span></div>':'')+'<div class="kv"><span>Tamaño</span><span>'+esc(pr.tam||"")+'</span></div><div class="kv"><span>Precio</span><span>'+esc(precioDe(p))+'</span></div></section>'+
      (cf.con_texto?'<section class="card"><h2>Texto del cliente</h2><div class="kv" style="align-items:flex-start"><span>Texto</span><span style="white-space:pre-line;text-align:right">'+(esc(cf.texto)||'<i class="sm">(vacío)</i>')+'</span></div><div class="kv"><span>Letra</span><span>'+esc((FC.FUENTES[cf.fuente]||{}).n||cf.fuente)+'</span></div><div class="kv"><span>Color</span><span>'+esc((FC.COLORES[cf.color]||{}).n||cf.color)+'</span></div></section>':''))(d.cojin_fotos):
-   (esTexto(p)?'<section class="card"><h2>Pedido</h2><div class="kv"><span>Producto</span><span>'+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>Diseño</span><span>'+esc(TXD[p.modelo].nombre)+'</span></div>'+(TXD[p.modelo].personajes?'<div class="kv"><span>Personaje</span><span>'+esc((QLTextos.personaje(TXD[p.modelo],d.personaje)||{}).nombre||"")+'</span></div>':'')+(TXD[p.modelo].figura?'<div class="kv"><span>Personaje</span><span>'+esc(figTexto(d.figura))+'</span></div>':'')+'<div class="kv"><span>Tamaño</span><span>'+esc(pr.tam||"")+'</span></div>'+(TXD[p.modelo].precio?'<div class="kv"><span>Precio</span><span>'+esc(TXD[p.modelo].precio)+'</span></div>':'')+'</section>'+
+   (esTexto(p)?'<section class="card"><h2>Pedido</h2><div class="kv"><span>Producto</span><span>'+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>Diseño</span><span>'+esc(TXD[p.modelo].nombre)+'</span></div>'+(TXD[p.modelo].personajes?'<div class="kv"><span>Personaje</span><span>'+esc((QLTextos.personaje(TXD[p.modelo],d.personaje)||{}).nombre||"")+'</span></div>':'')+'<div class="kv"><span>Tamaño</span><span>'+esc(pr.tam||"")+'</span></div>'+(TXD[p.modelo].precio?'<div class="kv"><span>Precio</span><span>'+esc(TXD[p.modelo].precio)+'</span></div>':'')+'</section>'+
      (TXD[p.modelo].ventana&&d.foto?'<section class="card"><h2>Foto del cliente</h2><div class="kv"><span>Foto en</span><span>'+(d.foto.bn?"Blanco y negro":"Color")+'</span></div><div class="kv"><span>Color del marco</span><span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+esc(d.foto.marco||"#111")+'"></span>'+esc(((TXD[p.modelo].ventana.colores.find(c=>c[1]===d.foto.marco))||[d.foto.marco])[0])+'</span></div><div class="kv"><span>Calidad</span><span>'+esc(String(d.foto.ppp||"?"))+' ppp</span></div></section>':'')+'<section class="card"><h2>Textos del cliente</h2>'+TXD[p.modelo].campos.map(c=>'<div class="kv" style="align-items:flex-start"><span>'+esc(c.etiqueta)+(c.formas?'<br><span class="sm">Forma: '+esc((QLTextos.FORMAS[(d.formas||{})[c.id]]||QLTextos.FORMAS.recto).n)+'</span>':'')+'</span><span style="white-space:pre-line;text-align:right">'+(esc((d.textos||{})[c.id])||'<i class="sm">(vacío)</i>')+'</span></div>').join("")+'</section>':
    '<section class="card"><h2>Pedido</h2><div class="kv"><span>Calendario</span><span>'+(pr.n||"")+' · '+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>'+(p.producto==="12hojas"?"Colores":"Diseño")+'</span><span>'+esc(p.producto==="quelucha"?"Único":(MODELOS[p.modelo]||p.modelo||""))+'</span></div><div class="kv"><span>Año</span><span>'+p.anio+' (12 meses)</span></div><div class="kv"><span>Fotos</span><span>'+nFotos(p)+'</span></div><div class="kv"><span>Papel y tamaño</span><span>'+esc(pr.tam||"")+'</span></div><div class="kv"><span>Precio</span><span>'+esc(pr.precio||"")+'</span></div></section>'))+
    (d.montaje?'<section class="card"><h2>Montaje que aprobó el cliente</h2><img id="montaje" alt="Montaje" style="width:260px;max-width:100%;border-radius:6px;box-shadow:0 4px 14px rgba(17,24,39,.2);cursor:zoom-in;background:#E5E8ED;min-height:200px"><p class="sm">Vista de referencia a poca resolución. El archivo de imprimir se genera abajo, a la derecha.</p></section>':"")+
@@ -803,18 +798,15 @@ async function componerTexto(p){
     const us=await urlsFirmadas(rutas), bmp=await createImageBitmap(await (await fetch(us[i])).blob());
     ex={img:bmp, enc:fo.enc, bn:!!fo.bn, marco:fo.marco};
   }
-  if(dz.figura&&(p.datos||{}).figura){   // personaje elegido por el cliente (con su gorro y gafas)
-    const fg=await QLTextos.cargarFigura(p.datos.figura); if(fg) ex=Object.assign(ex||{},{figura:fg});
-  }
   const avisos=QLTextos.dibujar(cv,dz,(p.datos||{}).textos||{},img,px,(p.datos||{}).formas||{},false,ex);
-  if(ex&&ex.img&&ex.img.close) ex.img.close();
+  if(ex&&ex.img.close) ex.img.close();
   return {cv,avisos};
 }
 function pintarImprimirTexto(p){
   const d=p.datos||{}, dz=TXD[p.modelo], pr=PRODUCTOS[p.producto]||{}, num=p.numero;
   root.innerHTML=barra("")+'<main><div class="top"><div><h1>Vista previa · '+esc(dz.nombre)+'</h1><p class="sub">Compruébalo con calma. No se imprime nada hasta que lo confirmes.</p></div><a class="back" href="#/pedido/'+num+'">'+I.back+'Volver a la ficha</a></div>'+
    '<div class="big"><div><div id="estadoGen" class="empty" style="padding:60px 0">Preparando el archivo a máxima calidad…</div><canvas id="prev" style="display:none;width:100%;max-width:640px;height:auto"></canvas><div class="sm" style="margin-top:8px">'+dz.cm+' × '+dz.cm+' cm · 200 ppp</div></div>'+
-   '<div class="col"><section class="card"><h2>Pedido '+num+' · '+esc(d.nombre)+'</h2><div class="kv"><span>Producto</span><span>'+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>Diseño</span><span>'+esc(dz.nombre)+'</span></div>'+(dz.personajes?'<div class="kv"><span>Personaje</span><span>'+esc((QLTextos.personaje(dz,d.personaje)||{}).nombre||"")+'</span></div>':'')+(dz.figura?'<div class="kv"><span>Personaje</span><span>'+esc(figTexto(d.figura))+'</span></div>':'')+'<div id="avisoTx"></div></section>'+
+   '<div class="col"><section class="card"><h2>Pedido '+num+' · '+esc(d.nombre)+'</h2><div class="kv"><span>Producto</span><span>'+esc(pr.nombre||p.producto)+'</span></div><div class="kv"><span>Diseño</span><span>'+esc(dz.nombre)+'</span></div>'+(dz.personajes?'<div class="kv"><span>Personaje</span><span>'+esc((QLTextos.personaje(dz,d.personaje)||{}).nombre||"")+'</span></div>':'')+'<div id="avisoTx"></div></section>'+
    '<section class="card"><h2>Confirmar impresión</h2><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin:0 0 12px"><input id="rev" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:1px"><span>He revisado la vista previa y quiero imprimirla.</span></label>'+
    '<button class="b pri" id="da3" disabled>Descargar en A3 (PDF)</button><div style="display:flex;gap:8px;margin-top:10px"><button class="b" id="dpng" disabled style="flex:1">PNG '+dz.cm+'×'+dz.cm+'</button><button class="b" id="dpdf" disabled style="flex:1">PDF '+dz.cm+'×'+dz.cm+'</button></div>'+
    '<p class="sm" style="margin:10px 0 0">El A3 lleva el diseño a tamaño real ('+dz.cm+' × '+dz.cm+' cm, 200 ppp) centrado en la hoja. Imprímelo al 100 %, sin "ajustar a página".</p></section></div></div></main>';

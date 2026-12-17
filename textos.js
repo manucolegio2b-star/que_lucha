@@ -6,8 +6,7 @@
 "use strict";
 
 const FUENTES=[["QL Titulo","fuentes/LilitaOne-Regular.ttf"],["QL Destacado","fuentes/LuckiestGuy-Regular.ttf"],["QL Mano","fuentes/PatrickHand-Regular.ttf"],
-  ["QL Elegante","fuentes/GreatVibes-Regular.ttf"],["QL Script","fuentes/DancingScript.ttf",{weight:"400 700"}],
-  ["QL Curva","fuentes/Chewy-Regular.woff2"],["QL Redonda","fuentes/Fredoka-SemiBold.woff2",{weight:"600"}]];
+  ["QL Elegante","fuentes/GreatVibes-Regular.ttf"],["QL Script","fuentes/DancingScript.ttf",{weight:"400 700"}]];
 // Cojines de nacimiento: misma ficha que el de jubilación
 const COJIN_FICHA=["Cojín de 40 × 40 cm, color blanco","Zona impresa: 29 × 29 cm aprox.","Material: 100 % poliéster"];
 // Foto real de cojín (fondo cambiado a verde menta). q = esquinas de la zona impresa (29 cm) en la foto,
@@ -213,138 +212,8 @@ const DISENOS={
       {campo:"nombres", estilo:"libre", fuente:"QL Elegante", sep:"\u00A0\u00A0", color:"#0F1A1C", grosor:0.02, cx:500, cy:744, w:700, h:132, max:130, min:36, lineas:2, alto:0.95},
       {campo:"fecha",   estilo:"libre", fuente:"QL Mano", color:"#0F1A1C", grosor:0.006, cx:500, cy:848, w:420, h:56, max:60, min:18, lineas:1, alto:1.0}
     ]
-  },
-  // Corazón de Hospital: profesión en curva, nombre en la franja y personaje opcional (con gorro y gafas)
-  corazon_urgencias:{
-    id:"corazon_urgencias", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_urgencias.jpg", nombre:"Cojín Corazón de Hospital · Urgencias", corto:"Corazón Urgencias",
-    desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
-    ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
-    base:"disenos/cojin_corazon_urgencias/base.webp", baseFull:"disenos/cojin_corazon_urgencias/base_full.jpg", mini:"disenos/cojin_corazon_urgencias/miniatura.jpg",
-    mockup:MOCKUP_COJIN,
-    figura:{cx:510, pie:768, alto:590},   // personaje opcional (FIGURAS): centro, pies y alto (unidades)
-    campos:[
-      {id:"profesion", etiqueta:"Profesión (arriba, en curva)", def:"Enfermera de urgencias", max:32},
-      {id:"nombre", etiqueta:"Nombre (en la franja morada)", def:"María", max:20, ayuda:"Escríbelo con sus tildes: MARÍA, JOSÉ, ROCÍO…"}
-    ],
-    zonas:[
-      {campo:"profesion", estilo:"curvo", fuente:"QL Curva", color:"#A24BE0", borde:"#6D22B5", arco:{cx: 510.5, cy: 1074.3, r: 997.3, desde: -116.0, hasta: -64.5, letra: 60.0}},
-      {campo:"nombre", estilo:"curvo", fuente:"QL Redonda", peso:600, color:"#FFFFFF", grosor:0.012, escala:1.22, util:1, arco:{cx:511.1,cy:2061.9,r:1233.9,desde:-104.4,hasta:-75.7,letra:80.7}, corazones:{s:38.7, hueco:28.2}}
-    ]
-  },
-  corazon_rayos:{
-    id:"corazon_rayos", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_rayos.jpg", nombre:"Cojín Corazón de Hospital · Rayos", corto:"Corazón Rayos",
-    desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
-    ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
-    base:"disenos/cojin_corazon_rayos/base.webp", baseFull:"disenos/cojin_corazon_rayos/base_full.jpg", mini:"disenos/cojin_corazon_rayos/miniatura.jpg",
-    mockup:MOCKUP_COJIN,
-    figura:{cx:505, pie:786, alto:610},   // personaje opcional (FIGURAS): centro, pies y alto (unidades)
-    campos:[
-      {id:"profesion", etiqueta:"Profesión (arriba, en curva)", def:"Técnica de rayos", max:32},
-      {id:"nombre", etiqueta:"Nombre (en la franja morada)", def:"María", max:20, ayuda:"Escríbelo con sus tildes: MARÍA, JOSÉ, ROCÍO…"}
-    ],
-    zonas:[
-      {campo:"profesion", estilo:"curvo", fuente:"QL Curva", color:"#A24BE0", borde:"#6D22B5", arco:{cx: 509.4, cy: 716.8, r: 656.1, desde: -115.8, hasta: -66.4, letra: 51.9}},
-      {campo:"nombre", estilo:"curvo", fuente:"QL Redonda", peso:600, color:"#FFFFFF", grosor:0.012, escala:1.22, util:1, arco:{cx:516.7,cy:1861.7,r:1025.7,desde:-103.8,hasta:-77.7,letra:62.0}, corazones:{s:29.8, hueco:21.7}}
-    ]
-  },
-  corazon_laboratorio:{
-    id:"corazon_laboratorio", producto:"cojin", cat:"hospital", foto:"img/cojines/corazon_laboratorio.jpg", nombre:"Cojín Corazón de Hospital · Laboratorio", corto:"Corazón Laboratorio",
-    desc:"Cojín blanco de 40 × 40 cm con tu profesión y tu nombre, y si quieres tu personaje. Zona impresa de 29 × 29 cm aprox. 100 % poliéster.",
-    ficha:COJIN_FICHA, precio:"19,50 €", cm:29,
-    base:"disenos/cojin_corazon_laboratorio/base.webp", baseFull:"disenos/cojin_corazon_laboratorio/base_full.jpg", mini:"disenos/cojin_corazon_laboratorio/miniatura.jpg",
-    mockup:MOCKUP_COJIN,
-    figura:{cx:512, pie:788, alto:610},   // personaje opcional (FIGURAS): centro, pies y alto (unidades)
-    campos:[
-      {id:"profesion", etiqueta:"Profesión (arriba, en curva)", def:"Técnica de laboratorio", max:32},
-      {id:"nombre", etiqueta:"Nombre (en la franja morada)", def:"María", max:20, ayuda:"Escríbelo con sus tildes: MARÍA, JOSÉ, ROCÍO…"}
-    ],
-    zonas:[
-      {campo:"profesion", estilo:"curvo", fuente:"QL Curva", color:"#A24BE0", borde:"#6D22B5", arco:{cx: 514.9, cy: 673.0, r: 612.6, desde: -123.3, hasta: -59.2, letra: 48.4}},
-      {campo:"nombre", estilo:"curvo", fuente:"QL Redonda", peso:600, color:"#FFFFFF", grosor:0.012, escala:1.22, util:1, arco:{cx:515.6,cy:1824.8,r:989.8,desde:-104.1,hasta:-77.3,letra:61.2}, corazones:{s:29.3, hueco:21.4}}
-    ]
   }
 };
-
-// Personajes que se pueden poner en los diseños con "figura". Cada personaje: una imagen sin gorro y una por gorro
-// (ya con el gorro puesto), y dónde tiene los ojos (en píxeles de su imagen) para colocar las gafas.
-// Las imágenes valen para la vista previa y para la imprenta (1300 px de alto).
-const FIGURAS={"personajes":[
-  {"id":"celadora_rubia","nombre":"Celadora rubia","mini":"disenos/figuras/celadora_rubia/mini.webp","img":"disenos/figuras/celadora_rubia/sin-gorro.webp","ancho":690,"alto":1300,"ojos":[[207.5,398.8],[402.2,395.3]],"gorros":{"gorro_01":"disenos/figuras/celadora_rubia/gorro-01.webp","gorro_02":"disenos/figuras/celadora_rubia/gorro-02.webp","gorro_03":"disenos/figuras/celadora_rubia/gorro-03.webp","gorro_04":"disenos/figuras/celadora_rubia/gorro-04.webp","gorro_05":"disenos/figuras/celadora_rubia/gorro-05.webp","gorro_06":"disenos/figuras/celadora_rubia/gorro-06.webp","gorro_07":"disenos/figuras/celadora_rubia/gorro-07.webp","gorro_08":"disenos/figuras/celadora_rubia/gorro-08.webp","gorro_09":"disenos/figuras/celadora_rubia/gorro-09.webp","gorro_10":"disenos/figuras/celadora_rubia/gorro-10.webp","gorro_11":"disenos/figuras/celadora_rubia/gorro-11.webp","gorro_12":"disenos/figuras/celadora_rubia/gorro-12.webp","gorro_13":"disenos/figuras/celadora_rubia/gorro-13.webp","gorro_14":"disenos/figuras/celadora_rubia/gorro-14.webp","gorro_15":"disenos/figuras/celadora_rubia/gorro-15.webp"}}],"gorros":[
-  {"id":"gorro_01","nombre":"Flores turquesa","mini":"disenos/figuras/gorros/gorro-01.webp"},
-  {"id":"gorro_02","nombre":"Sanitario","mini":"disenos/figuras/gorros/gorro-02.webp"},
-  {"id":"gorro_03","nombre":"Margaritas azul marino","mini":"disenos/figuras/gorros/gorro-03.webp"},
-  {"id":"gorro_04","nombre":"Lunas y estrellas","mini":"disenos/figuras/gorros/gorro-04.webp"},
-  {"id":"gorro_05","nombre":"Flores lila","mini":"disenos/figuras/gorros/gorro-05.webp"},
-  {"id":"gorro_06","nombre":"Topitos de colores","mini":"disenos/figuras/gorros/gorro-06.webp"},
-  {"id":"gorro_07","nombre":"Flores menta","mini":"disenos/figuras/gorros/gorro-07.webp"},
-  {"id":"gorro_08","nombre":"Latidos","mini":"disenos/figuras/gorros/gorro-08.webp"},
-  {"id":"gorro_09","nombre":"Flor de cerezo","mini":"disenos/figuras/gorros/gorro-09.webp"},
-  {"id":"gorro_10","nombre":"Tropical","mini":"disenos/figuras/gorros/gorro-10.webp"},
-  {"id":"gorro_11","nombre":"Cruces y corazones","mini":"disenos/figuras/gorros/gorro-11.webp"},
-  {"id":"gorro_12","nombre":"Botiquín morado","mini":"disenos/figuras/gorros/gorro-12.webp"},
-  {"id":"gorro_13","nombre":"Huellas","mini":"disenos/figuras/gorros/gorro-13.webp"},
-  {"id":"gorro_14","nombre":"Girasoles","mini":"disenos/figuras/gorros/gorro-14.webp"},
-  {"id":"gorro_15","nombre":"Flores sobre negro","mini":"disenos/figuras/gorros/gorro-15.webp"}],"gafas":[
-  {"id":"gafas_01","nombre":"Redondas doradas finas","img":"disenos/figuras/gafas/gafas-01.webp","ancho":392,"alto":156,"lentes":[[93.1,76.1],[298.5,76.1]]},
-  {"id":"gafas_02","nombre":"Ojo de gato rojas","img":"disenos/figuras/gafas/gafas-02.webp","ancho":392,"alto":146,"lentes":[[95.9,72.2],[294.5,72.0]]},
-  {"id":"gafas_03","nombre":"Pasta transparente","img":"disenos/figuras/gafas/gafas-03.webp","ancho":392,"alto":142,"lentes":[[96.1,64.8],[294.8,64.7]]},
-  {"id":"gafas_04","nombre":"Rectangulares de carey","img":"disenos/figuras/gafas/gafas-04.webp","ancho":394,"alto":138,"lentes":[[96.5,66.9],[295.1,67.0]]},
-  {"id":"gafas_05","nombre":"Redondas de pasta rosa","img":"disenos/figuras/gafas/gafas-05.webp","ancho":392,"alto":154,"lentes":[[96.4,73.5],[294.8,73.9]]},
-  {"id":"gafas_06","nombre":"Ovaladas turquesa","img":"disenos/figuras/gafas/gafas-06.webp","ancho":392,"alto":140,"lentes":[[95.7,70.5],[296.1,70.7]]},
-  {"id":"gafas_07","nombre":"Retro Clubmaster","img":"disenos/figuras/gafas/gafas-07.webp","ancho":396,"alto":140,"lentes":[[96.7,70.5],[297.7,70.6]]},
-  {"id":"gafas_08","nombre":"Hexagonales doradas","img":"disenos/figuras/gafas/gafas-08.webp","ancho":396,"alto":152,"lentes":[[93.8,74.0],[300.9,73.9]]},
-  {"id":"gafas_09","nombre":"Cuadradas de pasta negra","img":"disenos/figuras/gafas/gafas-09.webp","ancho":392,"alto":144,"lentes":[[95.9,70.2],[295.6,70.4]]},
-  {"id":"gafas_10","nombre":"Redondas lavanda","img":"disenos/figuras/gafas/gafas-10.webp","ancho":394,"alto":152,"lentes":[[95.9,73.9],[294.6,73.9]]},
-  {"id":"gafas_11","nombre":"Aviador doradas","img":"disenos/figuras/gafas/gafas-11.webp","ancho":392,"alto":150,"lentes":[[94.9,69.0],[296.9,68.9]]},
-  {"id":"gafas_12","nombre":"Ojo de gato oro rosa","img":"disenos/figuras/gafas/gafas-12.webp","ancho":396,"alto":148,"lentes":[[96.2,71.8],[297.7,72.0]]},
-  {"id":"gafas_13","nombre":"Redondas plateadas finas","img":"disenos/figuras/gafas/gafas-13.webp","ancho":396,"alto":154,"lentes":[[92.9,74.7],[300.8,74.8]]},
-  {"id":"gafas_14","nombre":"Octogonales doradas","img":"disenos/figuras/gafas/gafas-14.webp","ancho":394,"alto":152,"lentes":[[92.6,75.3],[299.1,75.5]]},
-  {"id":"gafas_15","nombre":"Media montura dorada","img":"disenos/figuras/gafas/gafas-15.webp","ancho":392,"alto":138,"lentes":[[93.5,71.0],[297.7,71.1]]}]};
-const _figImg={};
-function imgFig(src){ return _figImg[src]||(_figImg[src]=cargarImagen(src).catch(e=>{ delete _figImg[src]; throw e; })); }
-// sel = {personaje, gorro, gafas} -> imágenes listas para dibujar (null si no hay personaje)
-function cargarFigura(sel){
-  const P=sel&&sel.personaje?FIGURAS.personajes.find(p=>p.id===sel.personaje):null;
-  if(!P) return Promise.resolve(null);
-  const src=(sel.gorro&&P.gorros[sel.gorro])||P.img, G=sel.gafas?FIGURAS.gafas.find(x=>x.id===sel.gafas):null;
-  return Promise.all([imgFig(src), G?imgFig(G.img):null]).then(([c,gi])=>({cuerpo:c, pj:P, gafas:G?Object.assign({},G,{imgEl:gi}):null}));
-}
-function pintarFigura(g,d,f,u){
-  const F=d.figura, s=F.alto*u/f.pj.alto, w=f.pj.ancho*s, x0=F.cx*u-w/2, y0=(F.pie-F.alto)*u;
-  g.save(); g.imageSmoothingQuality="high"; g.drawImage(f.cuerpo,x0,y0,w,F.alto*u);
-  if(f.gafas){ const [[o1x,o1y],[o2x,o2y]]=f.pj.ojos, G=f.gafas, [[lx,ly],[rx,ry]]=G.lentes, k=(o2x-o1x)/(rx-lx);
-    const gx=(o1x+o2x)/2-(lx+rx)/2*k, gy=(o1y+o2y)/2-(ly+ry)/2*k;
-    g.drawImage(G.imgEl,x0+gx*s,y0+gy*s,G.ancho*k*s,G.alto*k*s); }
-  g.restore();
-}
-// Texto en curva (estilo "curvo"): cada letra sobre el arco z.arco {cx,cy,r,desde,hasta (grados),letra (alto de mayúscula)}
-// escala: tamaño de letra respecto a "letra" · util: parte del arco que se puede usar · grosor: trazo (borde)
-// corazones: {s, hueco} corazoncitos a los lados que siguen la curva (se quitan si el texto es largo)
-function dibujarCurvo(g,z,txt,u){
-  let t=String(txt||"").replace(/\s+/g," ").trim(); if(!t) return false;
-  if(z.mayus!==false) t=t.toLocaleUpperCase("es");
-  const A=z.arco, R=A.r*u, cx=A.cx*u, cy=A.cy*u, largo=R*(A.hasta-A.desde)*Math.PI/180*(z.util||0.9), base=A.letra*(z.escala||1.38)*u;
-  const ch=Array.from(t); let tam=base;
-  const medir=()=>{ g.font=letra(z,tam); return ch.reduce((a,c)=>a+g.measureText(c).width,0)+tam*0.02*(ch.length-1); };
-  let cor=z.corazones||null; const sitio=()=>largo-(cor?2*(cor.s+cor.hueco)*u:0);
-  if(medir()>sitio()) tam*=sitio()/medir();
-  if(cor&&tam<base*0.8){ cor=null; tam=base; if(medir()>largo) tam*=largo/medir(); }   // nombre largo: sin corazones, letra más grande
-  g.font=letra(z,tam);
-  const an=ch.map(c=>g.measureText(c).width), esp=tam*0.02, total=an.reduce((a,b)=>a+b,0)+esp*(ch.length-1), mid=(A.desde+A.hasta)/2*Math.PI/180;
-  const pos=[]; let x=-total/2; ch.forEach((c,i)=>{ const th=mid+(x+an[i]/2)/R; pos.push([c,cx+R*Math.cos(th),cy+R*Math.sin(th),th+Math.PI/2]); x+=an[i]+esp; });
-  g.save(); g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round"; g.miterLimit=2;
-  const una=(op)=>pos.forEach(([c,px,py,r])=>{ if(c===" ") return; g.save(); g.translate(px,py); g.rotate(r); g[op](c,0,0); g.restore(); });
-  g.strokeStyle=z.borde||z.color; g.lineWidth=tam*(z.grosor!=null?z.grosor:0.05); una("strokeText");
-  g.fillStyle=z.color; una("fillText");
-  if(cor){ const c=cor.s*u*Math.max(tam/base,0.75), d=total/2+cor.hueco*u+c/2;
-    [-1,1].forEach(l=>{ const th=mid+l*d/R; g.save(); g.translate(cx+R*Math.cos(th),cy+R*Math.sin(th)); g.rotate(th+Math.PI/2); corazonLleno(g,0,0,c,z.color); g.restore(); }); }
-  g.restore();
-  return tam<base*0.42;   // true = demasiado largo
-}
-function corazonLleno(g,cx,cy,s,color){
-  const k=s/24; g.save(); g.translate(cx-12*k,cy-11*k); g.scale(k,k); g.fillStyle=color;
-  g.fill(new Path2D("M12 21.5C5 16 0 11.5 0 6.5 0 3 2.7 0 6.2 0c2.4 0 4.4 1.3 5.8 3.3C13.4 1.3 15.4 0 17.8 0 21.3 0 24 3 24 6.5c0 5-5 9.5-12 15z")); g.restore();
-}
 
 let fuentesListas=null;
 function cargarFuentes(){
@@ -484,17 +353,13 @@ function dibujar(cv,d,textos,img,px,formas,transparente,ex){
   if(!transparente||d.ventana){ g.fillStyle="#fff"; g.fillRect(0,0,px,px); }
   g.drawImage(img,0,0,px,px);
   if(d.ventana) pintarVentana(g,d,img,px,ex||{});
-  if(d.figura&&ex&&ex.figura) pintarFigura(g,d,ex.figura,u);
   const avisos={};
   const vacio=k=>!String((textos&&textos[k])||"").trim();
   d.zonas.forEach(z=>{
     const txt=(textos&&textos[z.campo]!=null)?textos[z.campo]:"";
     if(z.pareja&&z.solo&&vacio(z.pareja)&&!vacio(z.campo)) z=Object.assign({},z,z.solo);   // solo un título: ocupa toda la zona
     const campo=d.campos.find(c=>c.id===z.campo)||{}, forma=campo.formas&&formas&&FORMAS[formas[z.campo]]?formas[z.campo]:"recto", F=FORMAS[forma];
-    if(z.estilo==="curvo"){ if(dibujarCurvo(g,z,txt,u)) avisos[z.campo]=true; return; }
-    let a=ajustar(g,txt,z,forma); if(!a) return;
-    let conCor=!!z.corazones;
-    if(conCor&&a.tam<z.max*0.8){ z=Object.assign({},z,{w:z.corazones.wSin}); a=ajustar(g,txt,z,forma); conCor=false; }   // nombre largo: sin corazones, letra más grande
+    const a=ajustar(g,txt,z,forma); if(!a) return;
     if(a.corto) avisos[z.campo]=true;
     const t=a.tam*u, lh=t*(z.alto+(F.hl||0)), gap=a.gap*lh, W=z.w*u, H=z.h*u;
     g.font=letra(z,t);
@@ -524,8 +389,6 @@ function dibujar(cv,d,textos,img,px,formas,transparente,ex){
     } else {
       g.fillStyle=z.color||"#1F2433"; g.strokeStyle=z.color||"#1F2433"; g.lineWidth=t*(z.grosor!=null?z.grosor:0.03);
       filas.forEach(p=>{ g.strokeText(p.l.txt,0,p.y); g.fillText(p.l.txt,0,p.y); });
-      if(conCor&&filas.length===1){ const tw=g.measureText(filas[0].l.txt).width, c=z.corazones.s*u*Math.max(a.tam/z.max,0.75), gp=z.corazones.hueco*u;
-        [-1,1].forEach(l=>corazonLleno(g,l*(tw/2+gp+c/2),filas[0].y,c,z.color)); }
       if(z.raya) pos.filter(p=>p.raya!=null).forEach(p=>{ const fa=pos[p.anterior]&&pos[p.anterior].l?pos[p.anterior]:null; const w=Math.min(W,fa?g.measureText(fa.l.txt).width*1.05:W*0.8); rayaRoja(g,-w/2,w/2,p.raya,Math.max(2,t*0.09)); });
       if(z.corazon){ const cs=z.corazon.s*u, yb=y0+altoTot+cs*0.62, cw=z.corazon.w*u/2; rayaRoja(g,-cw,cw,yb,Math.max(2,4*u)); corazon(g,0,yb+cs*0.15,cs,z.color||"#1F2433",Math.max(2,3.2*u)); }
     }
@@ -588,5 +451,5 @@ function dibujarMockup(cv,d,diseno,foto){
   }
   g.putImageData(Fi,x0,y0);
 }
-window.QLTextos={DISENOS,FORMAS,FIGURAS,personaje,cargar,cargarFigura,cargarFuentes,dibujar,ajustar,cargarMockup,dibujarMockup,recorte,ajustarEnc};
+window.QLTextos={DISENOS,FORMAS,personaje,cargar,cargarFuentes,dibujar,ajustar,cargarMockup,dibujarMockup,recorte,ajustarEnc};
 })();

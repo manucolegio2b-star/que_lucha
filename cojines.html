@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cojines personalizados · ¡Qué lucha!!</title>
-<meta name="description" content="Cojines blancos de 40 × 40 cm personalizados: jubilación, nacimiento, tu profesión en el hospital y con tus fotos.">
+<meta name="description" content="Cojines blancos de 40 × 40 cm personalizados: jubilación, nacimiento y con tus fotos.">
 <meta name="theme-color" content="#13A4AA">
 <link rel="icon" type="image/png" href="logo/icono.png">
 <style>
@@ -61,7 +61,6 @@ footer a{color:#fff;font-weight:700}
     <button type="button" role="tab" data-f="todos">Todos</button>
     <button type="button" role="tab" data-f="nacimiento">Nacimiento</button>
     <button type="button" role="tab" data-f="jubilacion">Jubilación</button>
-    <button type="button" role="tab" data-f="hospital">Corazón de Hospital</button>
     <button type="button" role="tab" data-f="parejas">Parejas</button>
     <button type="button" role="tab" data-f="fotos">Con tus fotos</button>
   </div>
@@ -71,12 +70,12 @@ footer a{color:#fff;font-weight:700}
 <footer><a href="./">¡Qué lucha!!</a> · Regalos personalizados hechos por un celador</footer>
 
 <script src="visor.js?v=2"></script>
-<script src="textos.js?v=15"></script>
+<script src="textos.js?v=14"></script>
 <script>
 // Cuadrícula de cojines: los de textos salen de textos.js (cat y foto); los de fotos van aparte
 (function(){
   var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-  var CATS={nacimiento:"Nacimiento",jubilacion:"Jubilación",hospital:"Corazón de Hospital",parejas:"Parejas",fotos:"Con tus fotos"}, ORDEN=["nacimiento","jubilacion","hospital","parejas","fotos"];
+  var CATS={nacimiento:"Nacimiento",jubilacion:"Jubilación",parejas:"Parejas",fotos:"Con tus fotos"}, ORDEN=["nacimiento","jubilacion","parejas","fotos"];
   var L=Object.values(QLTextos.DISENOS).filter(function(d){return d.producto==="cojin"&&d.cat;}).map(function(d){
     return {cat:d.cat, nombre:d.nombre.replace(/^Cojín (Nacimiento )?/,""), img:d.foto||d.mini, href:"personalizar.html?d="+encodeURIComponent(d.id), precio:d.precio};
   });
